@@ -19,6 +19,7 @@ export default function HeroCarousel() {
       <div className="carousel-track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {SLIDES.map((s) => (
           <div key={s.title} className={`slide slide-colour-${s.theme}`} style={{ backgroundImage: `url('${s.image}')` }}>
+            <div className="slide-mobile-image" style={{ backgroundImage: `url('${s.image}')` }} />
             <div className={`slide-text-wrapper ${s.align === 'center' ? 'slide-text-center' : ''}`}>
               <div className="slide-text">
                 <h2>{s.title}</h2>

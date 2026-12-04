@@ -8,6 +8,12 @@ const Chevron = () => (
   </svg>
 )
 
+const Cross = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+    <path d="M4 4l16 16M20 4L4 20" />
+  </svg>
+)
+
 export default function Header() {
   const [openMenu, setOpenMenu] = useState(null)
   const [navOpen, setNavOpen] = useState(false)
@@ -73,7 +79,7 @@ export default function Header() {
 
               <a className="btn btn-login" href="/login">Login</a>
 
-              <button className="hamburger" aria-label="Menu" onClick={() => setNavOpen((v) => !v)}>
+              <button className="hamburger" aria-label="Open menu" onClick={() => setNavOpen(true)}>
                 <span /><span /><span />
               </button>
             </div>
@@ -81,7 +87,16 @@ export default function Header() {
         </div>
 
         <div className="header-bottom">
-          <nav className="nav-primary" aria-label="Primary">
+          <nav className={`nav-primary ${navOpen ? 'open' : ''}`} aria-label="Primary">
+            <div className="drawer-top">
+              <a className="brand" href="/" aria-label="Weatherbys home">
+                <img src={LOGO} alt="Weatherbys" />
+              </a>
+              <button className="drawer-close" aria-label="Close menu" onClick={() => setNavOpen(false)}>
+                <Cross />
+              </button>
+            </div>
+
             <ul className="nav">
               {NAV.map((group) => (
                 <li key={group.label} className={openMenu === group.label ? 'open' : ''}>
@@ -116,6 +131,11 @@ export default function Header() {
                 </li>
               ))}
             </ul>
+
+            <div className="drawer-actions">
+              <a className="btn btn-outline" href="/contact-us">Call us</a>
+              <a className="btn" href="/login">Login</a>
+            </div>
           </nav>
         </div>
       </header>
