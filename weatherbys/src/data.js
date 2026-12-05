@@ -1,138 +1,121 @@
+export const CREST = '/crest.svg'
+export const BANNER_IMAGE = 'https://cdn.craft.cloud/019db931-b985-7148-ac09-8f1d1e20d1a6/assets/content/hampden/content/New-digital-banking-banner.jpg?fit=squeeze&format=baseline-jpeg&quality=80&width=2040'
+export const FSCS_BADGE = 'https://cdn.craft.cloud/019db931-b985-7148-ac09-8f1d1e20d1a6/assets/content/hampden/images/FSCS_Protected-Badge-RGB_Landscape_PURPLE-Pos_2025-12-17-121320_tdyh.png?fit=cover&quality=82&width=1200'
+
+const ICO = (n) => `https://cdn.craft.cloud/019db931-b985-7148-ac09-8f1d1e20d1a6/assets/content/hampden/images/${n}.svg`
+
+export const STORE_BADGES = [
+  { src: 'https://cdn.craft.cloud/019db931-b985-7148-ac09-8f1d1e20d1a6/assets/content/hampden/images/apple-app-store.svg', alt: 'Download on the App Store', href: 'https://apps.apple.com/gb/app/hampden-co/id1394519013' },
+  { src: 'https://cdn.craft.cloud/019db931-b985-7148-ac09-8f1d1e20d1a6/assets/content/hampden/images/google-play-badge.svg', alt: 'Get it on Google Play', href: 'https://play.google.com/store/apps/details?id=com.hampdenandco.mobile&pli=1' },
+]
+
 export const NAV = [
+  { label: 'Banking', href: '/banking', active: true, items: ['Day-to-day banking', 'Digital banking', 'Banking for Trusts', 'Support', 'Apple Pay', 'Google Pay'] },
+  { label: 'Deposits', href: '/deposits' },
+  { label: 'Borrowing', href: '/borrowing', items: ['Residential mortgages', 'Family (Guarantor) mortgages', 'Retirement mortgages', 'Self-build mortgages', 'Portfolio lending', 'Multi-property mortgages', 'Holiday and Buy-to-let mortgages', 'Overdrafts'] },
+  { label: 'Other Services', href: '/other-services', items: ['Credit Unions', 'Xero account integration'] },
+  { label: 'About Us', href: '/about-us', items: ['Meet the team', 'What our clients say', 'Working with us', 'Shareholder information', 'Sustainability'] },
+  { label: 'Latest', href: '/latest', items: ['Insights', 'News', 'Press Enquiries'] },
+  { label: 'Advisers', href: '/advisers' },
+]
+
+export const ALERT = 'Fraudsters are targeting clients by impersonating banks. Never share your login details or one-time passwords, and never enter information into a website unless you are certain it is genuine. If in doubt, please contact your banker.'
+
+const FAQ_BANKING = [
+  { q: 'What do I need to login to my account?', a: 'To login, you will need to enter the email address we hold for you and the password you set up. You can also set up biometrics such as FaceID to login.' },
+  { q: 'How do I access more details about my transactions?', a: 'From the homepage, select an account. From the account page, select the transaction you would like to review.' },
+  { q: 'How do I set up and manage my payees?', a: 'Payees are available when you select ‘Payment’ on your account.' },
+  { q: 'How do I set up and manage payments?', a: 'You can set up and manage payments from the Payments icon at the bottom of the homepage.' },
+  { q: 'Where can I find more details about my account?', a: 'Select the account you would like more information on and choose ‘Account details’ from the top menu. Here you will find details of your account number, sort code, SWIFT / BIC and IBAN.' },
+  { q: 'Where can I download my statements?', a: 'You can access your statements by selecting an account from the homepage and choosing ‘Account details’ from the top menu. Click on Statements and the date you require. For older statements, please contact your banker.' },
+  { q: 'How do I access my settings?', a: 'To change your settings, select the icon at the top left of the homepage.' },
+  { q: 'How do I send a message to my banker?', a: 'To send a message to us, select the envelope icon from the top right of the homepage and select ‘New message’.' },
+]
+
+const FAQ_ONLINE = [
+  { q: 'What do I need to login to my account?', a: 'To login, you will need to enter the email address we hold for you and the password you set up. You will then need the One-Time-Passcode (OTP) sent to your phone. You must never share an OTP with anyone.' },
+  { q: 'How do I set up and manage my payees?', a: 'Payees are available when you select ‘Payment’ on your account.' },
+  { q: 'How do I set up and manage payments?', a: 'You can set up and manage payments from the Payments icon at the bottom of the homepage.' },
+  { q: 'Where can I find more details about my account?', a: 'Select the account you would like more information on and choose ‘Account details’ from the top menu. Here you will find details of your account number, sort code, SWIFT / BIC and IBAN.' },
+  { q: 'Where can I download my statements?', a: 'You can access your statements by selecting an account from the homepage and choosing ‘Account details’ from the top menu. Click on Statements and the date you require. For older statements, please contact your banker.' },
+  { q: 'How do I access my settings?', a: 'To change your settings, select the icon at the top left of the homepage.' },
+  { q: 'How do I send a message to my banker?', a: 'To send a message to us, select the envelope icon from the top right of the homepage and select ‘New message’.' },
+]
+
+export const TABS = [
   {
-    label: 'About us',
-    items: ['About us', 'Our history', 'Our awards', 'Our group', 'Our team', 'Our impact', 'Corporate information', 'Annual reporting', 'Our board'],
+    id: 'one',
+    label: 'Banking app',
+    intro: 'A mobile app for managing your accounts',
+    rows: [
+      { icon: ICO('Ticket'), title: 'Access your accounts', copy: 'View all your accounts in one place including balances, transactions and statements' },
+      { icon: ICO('Card-Tick'), title: 'Set up, manage and make payments', copy: 'Arrange one-off, regular and future-dated domestic and international payments, including standing orders' },
+      { icon: ICO('Transfer'), title: 'Manage payees', copy: 'Add, amend and delete your payees' },
+      { icon: ICO('Payments_2021-03-23-221129'), title: 'Transfer money', copy: 'Transfer money between your accounts' },
+      { icon: ICO('alerts'), title: 'Authorise transactions', copy: 'Authorise your online and mobile banking payments' },
+      { icon: ICO('Pay'), title: 'Authenticate logins', copy: 'Use the app and your smartphone to authenticate user logins' },
+      { icon: ICO('contact'), title: 'Contact us', copy: 'Send messages to your banker' },
+    ],
+    faqs: FAQ_BANKING,
   },
   {
-    label: 'Private banking',
-    items: ['Banking', 'Current accounts', 'Online banking', 'Charge Card', 'Deposit accounts', 'Foreign exchange', 'Lending and mortgages', 'Buying a property', 'Lombard lending', 'Banking in Scotland'],
-    secondaryTitle: 'Private Bank',
-    secondary: ['Investment & wealth advice', 'Financial planning', 'Tax planning', 'Investments', 'Specialist areas', 'Intermediary services', 'Group services'],
+    id: 'two',
+    label: 'Online Banking',
+    intro: 'Access online banking directly from our website, using the login button above.',
+    rows: [
+      { icon: ICO('Accounts'), title: 'View your accounts', copy: 'Sign in to access your balances, transactions, statements and direct debits' },
+      { icon: ICO('Payments_2021-03-23-221129'), title: 'Set up, make and manage payments', copy: 'Arrange one-off, regular, bulk and future-dated payments, including standing orders' },
+      { icon: ICO('Ticket'), title: 'Manage payees', copy: 'Add, amend and delete your payees' },
+      { icon: ICO('Transfer'), title: 'Transfer money', copy: 'Transfer money between accounts' },
+      { icon: ICO('alerts'), title: 'Set up account alerts', copy: 'Receive notifications of activity on your account, for example, if your account balance goes above or below a specified amount' },
+      { icon: ICO('Paperless'), title: 'Paperless statements', copy: 'Receive your statements online and reduce the use of paper' },
+      { icon: ICO('contact'), title: 'Contact us', copy: 'Send secure messages directly to your banker' },
+    ],
+    faqs: FAQ_ONLINE,
   },
   {
-    label: 'Business banking',
-    items: ['Business banking', 'Business Bank deposit accounts', 'Banking for charities and foundations', 'Banking for schools and educational trusts', 'Banking for startups & scaleups', 'Banking for venture capital funds'],
-  },
-  {
-    label: 'Racing banking',
-    items: ['Racing banking', 'Racing Bank current accounts', 'Racing Bank deposit accounts', 'Racing Bank foreign exchange', 'Specialist racing services', 'Racehorse VAT Return Service', 'Racing Payment Service', 'Trainers & partnerships', 'Racing Bank events', 'Group services'],
-  },
-  {
-    label: 'Insights',
-    items: ['Insights', 'Client satisfaction', 'Events', 'Press coverage'],
-  },
-  {
-    label: 'Careers',
-    items: ['Careers', 'Why Weatherbys Banking Group?', 'Life at Weatherbys Banking Group', 'Careers across the group', 'Growth and development', 'Search and apply', 'How we hire'],
-  },
-  {
-    label: 'Help & support',
-    items: ['Help', 'Banking FAQs', 'Out of hours support', 'Debit card support', 'Charge Card support', 'Euro Card support', 'US Dollar Card support', 'Fees & important information', 'Bereavement Guide', 'Confirmation of Payee FAQs', 'Digital banking', 'Fraud', 'Latest scams', 'Service status', 'Contact us'],
+    id: 'three',
+    label: 'Card app',
+    intro: 'The Hampden Bank card management app allows you to:',
+    rows: [
+      { icon: ICO('Fingerprint'), title: 'Authenticate card purchases', copy: 'Using your smartphone’s biometric security features – e.g. facial recognition or fingerprint ID' },
+      { icon: ICO('Pay'), title: 'View transactions and balances', copy: 'Keep up to date with the activity on your card' },
+      { icon: ICO('Card-Tick'), title: 'Activate, block and unblock your cards', copy: 'Activate your new or replacement cards' },
+      { icon: ICO('Pin'), title: 'Receive a PIN reminder', copy: 'View your card’s PIN securely' },
+    ],
+    faqs: [
+      { q: 'How do I use my Hampden Bank card with Apple Pay or Google Pay?', a: 'For more on setting up and using your debit or charge card on your smartphone, visit the Apple Pay or Google Pay pages on our website.' },
+      { q: 'How do I view my PIN?', a: 'To view your card’s PIN, select the card in the app, followed by ‘Card PIN’ and enter the 3-digit security number on your card’s signature strip.' },
+      { q: 'Can I block my card?', a: 'Yes. You can block your card, for example, if you believe it has been compromised or misplaced. To do this, select the card followed by ‘Card block’. If you find your card you can also unblock it and start using it again.' },
+      { q: 'How do I activate my card?', a: 'Select the inactive card and then ‘Activate card’. You can also activate your card by contacting our 24-hour card help centre on 0345 601 1107.' },
+      { q: 'Will I always be required to authenticate my purchases using the app?', a: 'No. Not all online purchases using your card will ask you for authentication. If authentication is required, you will be prompted on screen.' },
+      { q: 'Can I use the app to make a payment?', a: 'Not from the Card app. You can use the Banking app to make a payment from your bank account.' },
+      { q: 'I am not receiving notifications to authenticate my purchases. Why not?', a: 'Notifications may be turned off on your smartphone. To turn them on, use the settings menu on your smartphone and allow notifications for the Card Transact app.' },
+    ],
   },
 ]
 
-export const PHONES = [
-  { title: 'Private banking (London)', number: '+44 (0)20 7292 9029', href: 'tel:+442072929029' },
-  { title: 'Private banking (Wellingborough)', number: '+44 (0)1933 543 600', href: 'tel:+441933543600' },
-  { title: 'Private banking (Edinburgh)', number: '+44 (0)131 285 2020', href: 'tel:+441312852020' },
-  { title: 'Private banking (Manchester)', number: '+44 (0)161 553 0600', href: 'tel:+441615530600' },
-  { title: 'Business banking', number: '+44 (0)1933 543 860', href: 'tel:+441933543860' },
-  { title: 'Racing banking', number: '+44 (0)1933 543 543', href: 'tel:+441933543543' },
-  { title: 'Racing banking (VAT)', number: '+44 (0)1933 543 555', href: 'tel:+441933543555' },
+export const FOOTER_COLUMNS = [
+  { title: 'Client Documents', links: [
+    { label: 'Terms & Conditions', href: '/documents' },
+    { label: 'Fees & Charges', href: '/documents#fees-and-charges' },
+    { label: 'Services', href: '/documents' },
+    { label: 'Guides', href: '/documents' },
+    { label: 'Making a Complaint', href: '/complaints' },
+    { label: 'Legal & Regulatory', href: '/documents#legal-regulatory' },
+    { label: 'FSCS', href: '/fscs' },
+  ]},
+  { title: 'Tools', links: [{ label: 'Exchange rate calculator', href: '/exchange-rate-calculator' }] },
+  { title: 'Support', links: [
+    { label: 'Fraud', href: '/banking-safely' },
+    { label: 'Bereavement', href: '/support-with-bereavement' },
+    { label: 'Complaints', href: '/complaints' },
+    { label: 'Contact us', href: '/contact-us' },
+  ]},
+  { title: 'Website Terms', links: [
+    { label: 'Cookie Policy', href: '/cookie-policy#terms-conditions' },
+    { label: 'Privacy Policy', href: '/privacy-notice#guides' },
+    { label: 'Terms & Conditions', href: '/terms-conditions#services' },
+    { label: 'TPP Registration', href: '/tpp' },
+  ]},
 ]
-
-export const FORMS = {
-  private: { url: 'https://info.weatherbys.bank/l/690823/2021-06-29/6275y', title: 'Private Bank - Become a client' },
-  racing: { url: 'https://info.weatherbys.bank/l/690823/2021-07-02/62r89', title: 'Racing Bank - Become a client' },
-  business: { url: 'https://info.weatherbys.bank/l/690823/2025-10-08/fjykr', title: 'Business Bank - Become a client' },
-}
-
-export const SLIDES = [
-  {
-    theme: 'burgundy',
-    image: 'https://www.weatherbys.bank/app/uploads/2026/11/General-private-banking-carousel-Kara-and-Christian.png',
-    title: 'Banking that knows you',
-    copy: 'We’re the bank that knows the school play matters as much as the strategy meeting.',
-    cta: 'Explore private banking',
-    href: '/private-bank',
-    align: 'left',
-  },
-  {
-    theme: 'slate',
-    image: 'https://www.weatherbys.bank/app/uploads/2026/08/General-branding-generic-carousel-2.png',
-    title: 'Investment and wealth advice',
-    copy: 'We start with a conversation to understand what matters most to you.',
-    cta: 'Explore wealth advice',
-    href: '/private-bank/investment-and-wealth-advice',
-    align: 'center',
-  },
-  {
-    theme: 'slate',
-    image: 'https://www.weatherbys.bank/app/uploads/2026/10/Generic-website-light-carousel-1.png',
-    title: 'Weatherbys’ financial advice ranked among the finest in the UK',
-    copy: 'Weatherbys Private Bank has been named in the Financial Times’ annual FT Adviser Top 100.',
-    cta: 'Read more',
-    href: '/insights/weatherbys-financial-advice-ranked-among-the-finest-in-the-uk',
-    align: 'left',
-  },
-]
-
-export const TILES = [
-  {
-    theme: 'burgundy',
-    image: 'https://www.weatherbys.bank/app/uploads/2021/08/Private-Banking.png',
-    title: 'Private banking',
-    href: '/private-bank',
-    copy: 'Our Private Bank offers day-to-day banking, foreign exchange, flexible lending and bespoke deposit accounts as well as advice on tax, investments, estate and wealth planning – all with a focus on you.',
-  },
-  {
-    theme: 'business-blue',
-    image: 'https://www.weatherbys.bank/app/uploads/2025/09/Business-Banking-home-image-480x320-1.png',
-    title: 'Business banking',
-    href: '/business-bank',
-    copy: 'Our Business Bank clients benefit from a fully relationship-managed service including day-to-day banking, current accounts, deposits – including a range of treasury products with competitive interest rates and foreign exchange. Specialist services include Partnerships, Limited Liability Partnerships, Trusts, Charities, Clubs, Societies.',
-  },
-  {
-    theme: 'racing-green',
-    image: 'https://www.weatherbys.bank/app/uploads/2021/07/Racing-payment-service.jpg',
-    title: 'Racing banking',
-    href: '/racing-banking',
-    copy: 'Our Racing Bank brings financial expertise to the world of racing, with services that meet the specific needs of racehorse owners and industry professionals. These include a range of individual and shared accounts, plus racing payment, foreign exchange and VAT returns services.',
-  },
-]
-
-export const INSIGHTS_HORIZONTAL = [
-  {
-    term: 'Private Bank',
-    title: 'Weatherbys backs Olympic hopeful set for private banking career',
-    meta: '6 min read | 2 days ago',
-    image: 'https://www.weatherbys.bank/app/uploads/2026/12/Cameron-Brooker-partnership-330x220.png',
-    href: '/insights/weatherbys-backs-olympic-hopeful-set-for-private-banking-career',
-  },
-  {
-    term: 'Business update',
-    title: 'The Weatherbys Way: lessons from a multigenerational family-run business',
-    meta: '6 min read | 1 week ago',
-    image: 'https://www.weatherbys.bank/app/uploads/2026/11/Roger-Weatherby-insights-image-330x220.png',
-    href: '/insights/family-business-longevity',
-  },
-]
-
-export const INSIGHTS_VERTICAL = [
-  {
-    term: 'Private Bank',
-    title: 'Weatherbys and Firenze join forces to expand access to Lombard lending',
-    meta: '3 min read | 1 week ago',
-    image: 'https://www.weatherbys.bank/app/uploads/2026/11/Firenze-and-Weatherbys-insights-image-330x220.png',
-    href: '/insights/weatherbys-firenze-lombard-lending',
-  },
-  {
-    term: 'Investment & wealth advice',
-    title: 'Unpacking the Budget 2026',
-    meta: '2 min read | 2 weeks ago',
-    image: 'https://www.weatherbys.bank/app/uploads/2026/11/Budget-2026-insights-image-330x220.png',
-    href: '/insights/unpacking-the-budget-2026',
-  },
-]
-
-export const LOGO = 'https://www.weatherbys.bank/app/uploads/2025/09/weatherbys-logo.svg'

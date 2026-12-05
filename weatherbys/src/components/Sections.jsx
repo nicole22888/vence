@@ -1,62 +1,19 @@
-import { INSIGHTS_HORIZONTAL, INSIGHTS_VERTICAL, TILES } from '../data'
+import { useState } from 'react'
+import { TABS, FSCS_BADGE, STORE_BADGES } from '../data'
 
-const Arrow = () => (
-  <svg viewBox="0 0 512 512">
-    <path d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
-  </svg>
-)
-
-export function Notification() {
+function Faq({ items }) {
+  const [open, setOpen] = useState(0)
   return (
-    <div className="notification">
+    <div className="accordion">
       <div className="container">
-        <p>The Weatherbys Bank base rate is currently 4.00%. <a href="#">Find out more</a>.</p>
-      </div>
-    </div>
-  )
-}
-
-export function Intro() {
-  return (
-    <div className="container central-content-column">
-      <div className="inner">
-        <h1>Welcome to Weatherbys, people-first banking</h1>
-        <div className="introduction">
-          <p>
-            We’ve been a family business since 1770, evolving over the centuries into a group that now
-            includes <a href="#">Weatherbys Private Bank</a>, <a href="#">Weatherbys Business Bank</a> and{' '}
-            <a href="#">Weatherbys Racing Bank</a>.
-          </p>
-        </div>
-        <p>
-          At the heart of everything we do is the idea that banking should be personal. We take time to
-          understand what matters to you most and then stand with you as a constant presence as you move
-          through life.
-        </p>
-        <p>
-          Whether you join our Private Bank, Business Bank or Racing Bank, or choose to use our asset finance
-          company, we will support you with thoughtful, personal service built on mutual respect. Because we
-          believe you’re not just choosing a bank, you’re joining a family.
-        </p>
-        <p><strong>Welcome to banking that knows you.</strong></p>
-      </div>
-    </div>
-  )
-}
-
-export function Tiles() {
-  return (
-    <div className="container">
-      <div className="tiles">
-        {TILES.map((t) => (
-          <div key={t.title} className={`tile tile-${t.theme}`}>
-            <a href="#">
-              <div className="tile-image" style={{ backgroundImage: `url('${t.image}')` }} />
-              <div className="tile-text">
-                <h3><span>{t.title}</span> <Arrow /></h3>
-                <div className="copy">{t.copy}</div>
-              </div>
-            </a>
+        <h2 className="section-title">Frequently Asked Questions</h2>
+        {items.map((f, i) => (
+          <div className="accordion-item" key={f.q}>
+            <button className="accordion-btn" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+              {f.q}
+              <span className="accordion-sign" aria-hidden="true">{open === i ? '\u2212' : '+'}</span>
+            </button>
+            <div className="accordion-body" hidden={open !== i}><p>{f.a}</p></div>
           </div>
         ))}
       </div>
@@ -64,60 +21,88 @@ export function Tiles() {
   )
 }
 
-export function Insights() {
+export function Intro() {
   return (
-    <div className="container insight-listing">
-      <h2>Latest insights</h2>
-      <div className="cards-row">
-        <div className="cards-col">
-          {INSIGHTS_HORIZONTAL.map((c) => (
-            <div key={c.title} className="card horizontal-card">
-              <a href="#">
-                <div className="card-text">
-                  <div>
-                    <span className="term">{c.term}</span>
-                    <h3>{c.title}</h3>
-                  </div>
-                  <div className="card-meta">{c.meta}</div>
-                </div>
-                <div className="card-image" style={{ backgroundImage: `url('${c.image}')` }} />
-              </a>
-            </div>
-          ))}
-        </div>
+    <section className="module bg-white">
+      <div className="container">
+        <h2 className="section-title">Digital banking</h2>
+        <div className="copy offset">
+          <p>Our mobile apps and online banking provide you with the flexibility to manage your accounts and cards at your convenience, complementing the personal service you receive from your banker.</p>
+          <p>Access your accounts and set up, make and manage payments quickly and easily from your desktop, tablet or smartphone.</p>
+          <p>You can also enjoy all the benefits of your Hampden Bank Debit or Charge Card using Apple Pay and Google Pay.</p>
 
-        <div className="cards-col two">
-          {INSIGHTS_VERTICAL.map((c) => (
-            <div key={c.title} className="card vertical-card">
-              <a href="#">
-                <div className="card-image" style={{ backgroundImage: `url('${c.image}')` }} />
-                <div className="card-text">
-                  <div>
-                    <span className="term">{c.term}</span>
-                    <h3>{c.title}</h3>
-                  </div>
-                  <div className="card-meta">{c.meta}</div>
-                </div>
-              </a>
+          <div className="title-decoration-top" style={{ marginTop: '2.4rem' }}>
+            <h3>What you need</h3>
+          </div>
+
+          <div className="what-you-need">
+            <div>
+              <p>Our banking and card app are available to download to your smartphone from the Apple App Store and Google Play Store. The banking app is required to authenticate logins to online banking and to authorise transactions, helping to keep you safe from fraud.</p>
+              <p>To register for digital banking, please contact your banker.</p>
             </div>
-          ))}
+            <a className="badge-link" href="https://www.hampdenandco.com/content/hampden/content/FSCS_Nov_2020_online_leaflet.pdf" target="_blank" rel="noreferrer">
+              <img src={FSCS_BADGE} alt="FSCS Protected" />
+            </a>
+          </div>
+
+          <p>Designed for both Apple and Android phones, the app is available to download from your device's store.</p>
+          <div className="store-badges">
+            {STORE_BADGES.map((b) => (
+              <a key={b.alt} href={b.href} target="_blank" rel="noreferrer"><img src={b.src} alt={b.alt} /></a>
+            ))}
+          </div>
         </div>
       </div>
-      <a className="btn" href="#">View all</a>
-    </div>
+    </section>
   )
 }
 
-export function BackToTop() {
+export function Tabs() {
+  const [active, setActive] = useState('one')
+  const tab = TABS.find((t) => t.id === active)
+
   return (
-    <div className="back-to-top-container">
-      <div className="back-to-top">
-        <button aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <svg viewBox="0 0 512 512">
-            <path d="M233.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L256 173.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z" />
-          </svg>
-        </button>
+    <section className="tabs">
+      <div className="sticky-tabs">
+        <div className="container">
+          <div className="tab-list" role="tablist">
+            {TABS.map((t) => (
+              <button key={t.id} role="tab" aria-selected={active === t.id} className={`tab-link ${active === t.id ? 'active' : ''}`} onClick={() => setActive(t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
+
+      <div className="tab-panel">
+        <div className="container">
+          <h2 className="section-title">{tab.label}</h2>
+          <div className="offset">
+            <div className="copy"><p>{tab.intro}</p></div>
+            {tab.rows.map((r) => (
+              <div className="highlight" key={r.title}>
+                <div className="highlight-row">
+                  <div className="highlight-icon"><img src={r.icon} alt="" /></div>
+                  <h3>{r.title}</h3>
+                  <p>{r.copy}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <Faq items={tab.faqs} />
+      </div>
+    </section>
+  )
+}
+
+export function Closing() {
+  return (
+    <section className="closing">
+      <div className="container">
+        <div className="copy offset"><p>For more information and to register for digital banking, contact your banker.</p></div>
+      </div>
+    </section>
   )
 }

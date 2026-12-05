@@ -14,17 +14,17 @@ export default function SearchOverlay({ open, onClose }) {
   }, [onClose])
 
   return (
-    <div className={`search-ui ${open ? 'open' : ''}`}>
-      <div className="search-ui-inner">
-        <div className="search-ui-close">
-          <button aria-label="Close search" onClick={onClose}>&times;</button>
-        </div>
+    <div className={`search-modal ${open ? 'open' : ''}`} role="dialog" aria-modal="true">
+      <div className="search-modal-inner">
+        <button className="search-close" aria-label="Close" onClick={onClose}>&times;</button>
+        <h2 className="sr-only">Search</h2>
         <form onSubmit={(e) => e.preventDefault()}>
-          <svg viewBox="0 0 512 512" aria-hidden="true">
-            <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208z" />
-          </svg>
-          <input ref={inputRef} type="search" placeholder="Search …" aria-label="Search" />
-          <button className="btn" type="submit">Search</button>
+          <div className="search-field">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M13.333 0c-7.364 0-13.333 5.97-13.333 13.333s5.97 13.333 13.333 13.333c2.623 0 5.07-0.758 7.132-2.066l6.709 6.696c1.226 1.05 3.072 0.907 4.122-0.319 0.937-1.095 0.937-2.709 0-3.803l-6.696-6.709c1.308-2.063 2.066-4.509 2.066-7.132 0-7.364-5.97-13.333-13.333-13.333zM13.333 23.111c-5.4 0-9.778-4.378-9.778-9.778s4.378-9.778 9.778-9.778c5.4 0 9.778 4.378 9.778 9.778s-4.378 9.778-9.778 9.778z" />
+            </svg>
+            <input ref={inputRef} type="search" placeholder="Search" aria-label="Search" />
+          </div>
         </form>
       </div>
     </div>
