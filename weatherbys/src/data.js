@@ -42,6 +42,24 @@ const FAQ_ONLINE = [
   { q: 'How do I send a message to my banker?', a: 'To send a message to us, select the envelope icon from the top right of the homepage and select ‘New message’.' },
 ]
 
+const FAQ_CARD = [
+  {
+    q: 'How do I use my Hampden Bank card with Apple Pay or Google Pay?',
+    a: 'For more on setting up and using your debit or charge card on your smartphone, visit',
+    links: [
+      { label: 'Apple Pay | Hampden Private Bank', href: '/banking/apple-pay' },
+      { label: 'Google Pay | Hampden Private Bank', href: '/banking/google-pay' },
+    ],
+  },
+  { q: 'How do I view my PIN?', a: 'To view your card’s PIN, select the card in the app, followed by ‘Card PIN’ and enter the 3-digit security number on your card’s signature strip.' },
+  { q: 'Can I block my card?', a: 'Yes. You can block your card, for example, if you believe it has been compromised or misplaced. To do this, select the card followed by ‘Card block’. If you find your card you can also unblock it and start using it again. If you block your card and wish to order a new one, please contact your banker to arrange this. Blocking your card does not block your account. If you suspect your account has been compromised, please contact your banker immediately.' },
+  { q: 'How do I activate my card?', a: 'Select the inactive card and then ‘Activate card’. You can also activate your card by contacting our 24-hour card help centre on 0345 601 1107.' },
+  { q: 'Will I always be required to authenticate my purchases using the app?', a: 'No. Not all online purchases using your card will ask you for authentication. If authentication is required, you will be prompted on screen and a notification will appear on your smartphone asking you to authorise the purchase. You can also authenticate online card purchases by confirming a code sent to you by SMS text message.' },
+  { q: 'Can I use the app to make a payment?', a: 'Not from the Card app. You can use the Banking app to make a payment from your bank account. The payee must first be set up using online banking. The Banking app is available to download from the Apple and Google Play stores.' },
+  { q: 'I am not receiving notifications to authenticate my purchases. Why not?', a: 'Notifications may be turned off on your smartphone. To turn them on, use the settings menu on your smartphone and allow notifications for the Card Transact app.' },
+  { q: 'What’s the difference between the Card Transact app and the Digital Banking app?', a: 'Card Transact is for managing your Hampden Bank cards and for authorising online purchases when using your card. Your Banking app is for managing your Hampden Bank accounts and allows you to view your transactions and statements, transfer money between accounts, and make payments from your account. Both apps are available from the Apple and Google Play stores.' },
+]
+
 export const TABS = [
   {
     id: 'one',
@@ -83,15 +101,8 @@ export const TABS = [
       { icon: ICO('Card-Tick'), title: 'Activate, block and unblock your cards', copy: 'Activate your new or replacement cards' },
       { icon: ICO('Pin'), title: 'Receive a PIN reminder', copy: 'View your card’s PIN securely' },
     ],
-    faqs: [
-      { q: 'How do I use my Hampden Bank card with Apple Pay or Google Pay?', a: 'For more on setting up and using your debit or charge card on your smartphone, visit the Apple Pay or Google Pay pages on our website.' },
-      { q: 'How do I view my PIN?', a: 'To view your card’s PIN, select the card in the app, followed by ‘Card PIN’ and enter the 3-digit security number on your card’s signature strip.' },
-      { q: 'Can I block my card?', a: 'Yes. You can block your card, for example, if you believe it has been compromised or misplaced. To do this, select the card followed by ‘Card block’. If you find your card you can also unblock it and start using it again.' },
-      { q: 'How do I activate my card?', a: 'Select the inactive card and then ‘Activate card’. You can also activate your card by contacting our 24-hour card help centre on 0345 601 1107.' },
-      { q: 'Will I always be required to authenticate my purchases using the app?', a: 'No. Not all online purchases using your card will ask you for authentication. If authentication is required, you will be prompted on screen.' },
-      { q: 'Can I use the app to make a payment?', a: 'Not from the Card app. You can use the Banking app to make a payment from your bank account.' },
-      { q: 'I am not receiving notifications to authenticate my purchases. Why not?', a: 'Notifications may be turned off on your smartphone. To turn them on, use the settings menu on your smartphone and allow notifications for the Card Transact app.' },
-    ],
+    faqHeading: 'Need help activating the card management app?',
+    faqs: FAQ_CARD,
   },
 ]
 

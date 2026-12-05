@@ -1,21 +1,33 @@
 import { useState } from 'react'
 import { TABS, FSCS_BADGE, STORE_BADGES } from '../data'
 
-function Faq({ items }) {
+function Faq({ items, heading }) {
   const [open, setOpen] = useState(0)
   return (
     <div className="accordion">
       <div className="container">
-        <h2 className="section-title">Frequently Asked Questions</h2>
-        {items.map((f, i) => (
-          <div className="accordion-item" key={f.q}>
-            <button className="accordion-btn" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
-              {f.q}
-              <span className="accordion-sign" aria-hidden="true">{open === i ? '\u2212' : '+'}</span>
-            </button>
-            <div className="accordion-body" hidden={open !== i}><p>{f.a}</p></div>
-          </div>
-        ))}
+        <div className="accordion-inner">
+          {heading && <h2 className="section-title">{heading}</h2>}
+          <h3 className="faq-sub">Frequently Asked Questions</h3>
+          {items.map((f, i) => (
+            <div className="accordion-item" key={f.q}>
+              <button
+                className="accordion-btn"
+                aria-expanded={open === i}
+                onClick={() => setOpen(open === i ? -1 : i)}
+              >
+                {f.q}
+                <span className="accordion-sign" aria-hidden="true">{open === i ? '\u2212' : '+'}</span>
+              </button>
+              <div className="accordion-body" hidden={open !== i}>
+                <p>{f.a}</p>
+                {f.links && f.links.map((l) => (
+                  <p key={l.href}><a href={l.href}>{l.label}</a></p>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -67,7 +79,13 @@ export function Tabs() {
         <div className="container">
           <div className="tab-list" role="tablist">
             {TABS.map((t) => (
-              <button key={t.id} role="tab" aria-selected={active === t.id} className={`tab-link ${active === t.id ? 'active' : ''}`} onClick={() => setActive(t.id)}>
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={active === t.id}
+                className={`tab-link ${active === t.id ? 'active' : ''}`}
+                onClick={() => setActive(t.id)}
+              >
                 {t.label}
               </button>
             ))}
@@ -91,7 +109,7 @@ export function Tabs() {
             ))}
           </div>
         </div>
-        <Faq items={tab.faqs} />
+        <Faq items={tab.faqs} heading={tab.faqHeading} />
       </div>
     </section>
   )
