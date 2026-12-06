@@ -3,14 +3,20 @@ import HeroCarousel from './components/HeroCarousel'
 import { Intro, Tabs, Closing } from './components/Sections'
 import Footer from './components/Footer'
 import Login from './pages/Login'
+import ForgotUserId from './pages/ForgotUserId'
+import ForgotPassword from './pages/ForgotPassword'
+
+const AUTH_PATHS = ['/login', '/forgot-user-id', '/forgot-password']
 
 export default function App() {
   const { pathname, hostname, search } = window.location
   const path = pathname.replace(/\/$/, '')
-  const loginHost = /^(onlinebank|login)\./.test(hostname)
+  const authHost = /^(onlinebank|login)\./.test(hostname)
   const loginQuery = new URLSearchParams(search).get('page') === 'login-form-main'
 
-  if (path === '/login' || loginHost || loginQuery) return <Login />
+  if (path === '/forgot-user-id') return <ForgotUserId />
+  if (path === '/forgot-password') return <ForgotPassword />
+  if (AUTH_PATHS.includes(path) || authHost || loginQuery) return <Login />
 
   return (
     <>

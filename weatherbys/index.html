@@ -12,16 +12,17 @@
         display:flex;position:fixed;inset:0;z-index:9999;
         background:#443d66;align-items:center;justify-content:center;
         color:#fff;font-family:Georgia,'Times New Roman',serif;
-        font-size:2.6rem;letter-spacing:.005rem;
+        font-size:2.6rem;
       }
       #boot-splash.done{opacity:0;transition:opacity .45s ease;pointer-events:none}
     </style>
     <script>
       (function () {
         var p = location.pathname.replace(/\/$/, '');
+        var auth = ['/login', '/forgot-user-id', '/forgot-password'];
         var q = new URLSearchParams(location.search).get('page') === 'login-form-main';
         var h = /^(onlinebank|login)\./.test(location.hostname);
-        if (p === '/login' || q || h) document.documentElement.dataset.page = 'login';
+        if (auth.indexOf(p) > -1 || q || h) document.documentElement.dataset.page = 'login';
       })();
     </script>
   </head>
