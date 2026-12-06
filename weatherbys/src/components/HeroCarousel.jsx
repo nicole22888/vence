@@ -3,16 +3,6 @@ import { BANNER_IMAGE } from '../data'
 export default function HeroCarousel() {
   return (
     <>
-      <nav className="breadcrumb-container" aria-label="Breadcrumbs">
-        <div className="container">
-          <ol className="breadcrumb">
-            <li><a href="/">Home</a></li>
-            <li><a href="/banking">Banking</a></li>
-            <li className="active" aria-current="page">Digital banking</li>
-          </ol>
-        </div>
-      </nav>
-
       <h1 className="page-title">Digital banking</h1>
 
       <section className="banner">
@@ -31,6 +21,16 @@ export default function HeroCarousel() {
           </div>
         </div>
       </section>
+
+      <nav className="breadcrumb-container" aria-label="Breadcrumbs">
+        <div className="container">
+          <ol className="breadcrumb">
+            <li><a href="/">Home</a></li>
+            <li><a href="/banking">Banking</a></li>
+            <li className="active" aria-current="page">Digital banking</li>
+          </ol>
+        </div>
+      </nav>
     </>
   )
 }

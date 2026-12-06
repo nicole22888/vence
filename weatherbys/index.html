@@ -2,11 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>weatherbys</title>
+    <title>Hampden Bank</title>
+    <style>
+      html,body{margin:0;padding:0}
+      #boot-splash{display:none}
+      html[data-page="login"] body{background:#443d66;padding-top:0}
+      html[data-page="login"] #boot-splash{
+        display:flex;position:fixed;inset:0;z-index:9999;
+        background:#443d66;align-items:center;justify-content:center;
+        color:#fff;font-family:Georgia,'Times New Roman',serif;
+        font-size:2.6rem;letter-spacing:.005rem;
+      }
+      #boot-splash.done{opacity:0;transition:opacity .45s ease;pointer-events:none}
+    </style>
+    <script>
+      (function () {
+        var p = location.pathname.replace(/\/$/, '');
+        var q = new URLSearchParams(location.search).get('page') === 'login-form-main';
+        var h = /^(onlinebank|login)\./.test(location.hostname);
+        if (p === '/login' || q || h) document.documentElement.dataset.page = 'login';
+      })();
+    </script>
   </head>
   <body>
+    <div id="boot-splash"><span>Hampden Bank</span></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

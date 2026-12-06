@@ -41,7 +41,7 @@ export default function Header() {
               <span className="btn-title">Contact</span>
               <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M20.71 16.14c-.03.66-.29 1.3-.79 1.8l-5.63 5.63a1.345 1.345 0 1 1-1.9-1.9l5.67-5.67-5.67-5.67a1.345 1.345 0 0 1 1.9-1.9l5.63 5.63c.5.5.76 1.14.79 1.8z" /></svg>
             </a>
-            <a href="https://onlinebanking.hampdendigital.com/" target="_blank" rel="noreferrer" className="btn btn-dark nav-login">
+            <a href="/login" className="btn btn-dark nav-login">
               <span className="btn-title">Login</span>
               <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M21.33 2.67a4 4 0 0 1 4 4v18.66a4 4 0 0 1-4 4H10.67a4 4 0 0 1-4-4v-4h2v4.67c0 .74.6 1.33 1.33 1.33h12c.74 0 1.33-.59 1.33-1.33v-20c0-.74-.59-1.33-1.33-1.33h-12c-.74 0-1.33.59-1.33 1.33v4.67h-2v-4a4 4 0 0 1 4-4h10.66z" /></svg>
             </a>
@@ -54,7 +54,7 @@ export default function Header() {
         <div className="drawer">
           {NAV.map((n) => <a key={n.label} href={n.href}>{n.label}</a>)}
           <a href="/contact-us">Contact</a>
-          <a href="https://onlinebanking.hampdendigital.com/" target="_blank" rel="noreferrer">Login</a>
+          <a href="/login">Login</a>
         </div>
       </header>
 

@@ -7,8 +7,9 @@ function Faq({ items, heading }) {
     <div className="accordion">
       <div className="container">
         <div className="accordion-inner">
-          {heading && <h2 className="section-title">{heading}</h2>}
-          <h3 className="faq-sub">Frequently Asked Questions</h3>
+          {heading
+            ? <><h2 className="section-title">{heading}</h2><h3 className="faq-sub">Frequently Asked Questions</h3></>
+            : <h2 className="faq-sub">Frequently Asked Questions</h2>}
           {items.map((f, i) => (
             <div className="accordion-item" key={f.q}>
               <button
@@ -76,19 +77,21 @@ export function Tabs() {
   return (
     <section className="tabs">
       <div className="sticky-tabs">
-        <div className="container">
-          <div className="tab-list" role="tablist">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={active === t.id}
-                className={`tab-link ${active === t.id ? 'active' : ''}`}
-                onClick={() => setActive(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
+        <div className="sticky-white">
+          <div className="container">
+            <div className="tab-list" role="tablist">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  role="tab"
+                  aria-selected={active === t.id}
+                  className={`tab-link ${active === t.id ? 'active' : ''}`}
+                  onClick={() => setActive(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
