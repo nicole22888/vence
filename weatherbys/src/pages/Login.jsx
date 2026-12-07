@@ -40,15 +40,15 @@ export default function Login() {
         <h1>Welcome to online banking</h1>
         <p className="login-note">Be aware of fraudulent scams. We will never ask you to share log in credentials or passwords with us.</p>
 
-        <form className="login-form" onSubmit={(e) => e.preventDefault()}>
+        <form className="login-form" onSubmit={(e) => { e.preventDefault(); window.location.assign('/dashboard') }}>
           <label className="login-field">
             <span className="sr-only">User ID</span>
-            <input type="text" placeholder="User ID" autoComplete="username" />
+            <input type="text" placeholder="User ID" defaultValue="123" autoComplete="username" />
           </label>
 
           <label className="login-field">
             <span className="sr-only">Password</span>
-            <input type={show ? 'text' : 'password'} placeholder="Password" autoComplete="current-password" />
+            <input type={show ? 'text' : 'password'} placeholder="Password" defaultValue="123" autoComplete="current-password" />
             <button type="button" className="login-eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}>
               <Eye off={show} />
             </button>
