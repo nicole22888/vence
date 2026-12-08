@@ -90,14 +90,6 @@ function Home({ go }) {
           </a>
         ))}
       </div>
-
-      <h2 className="db-label">Upcoming</h2>
-      <ul className="db-list">
-        {UPCOMING.map((u) => (
-          <li key={u.who}><span>{u.who}<small>{u.when}</small></span><b>{u.amount}</b></li>
-        ))}
-      </ul>
-
       <h2 className="db-label">Recent activity</h2>
       <ul className="db-list">
         {TX.slice(0, 4).map((t) => (

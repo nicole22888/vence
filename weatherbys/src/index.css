@@ -596,3 +596,29 @@ body.no-nav{padding-top:0}
 .db-modal-b{display:flex;gap:.6rem}
 .db-modal-b button{flex:1;border:1px solid #dcdcea;background:#fff;border-radius:100rem;padding:.75rem;font-size:.9rem;cursor:pointer}
 .db-modal-b .primary{background:#443d66;border-color:#443d66;color:#fff}
+
+/* sheet above the scrim, half width, slow ease */
+.db-menu-wrap{position:fixed;inset:0;z-index:70}
+.db-scrim{position:absolute;inset:0;z-index:1;background:rgba(40,35,63,.42);border:0;width:100%;cursor:pointer}
+.db-menu{
+  position:absolute;top:0;left:0;bottom:0;z-index:2;
+  width:50%;max-width:none;background:#fff;overflow-y:auto;
+  border-radius:0 1.1rem 1.1rem 0;
+  box-shadow:.6rem 0 2rem rgba(40,35,63,.22);
+  animation:slideIn .55s cubic-bezier(.16,.84,.44,1) both;
+}
+@keyframes slideIn{from{transform:translateX(-101%)}to{transform:none}}
+.db-menu-head{padding:1.15rem 1.1rem 1rem}
+.db-menu-title{font-size:1.5rem}
+.db-menu-list{display:block}
+.db-menu-list button{
+  display:flex;align-items:center;gap:.85rem;width:100%;
+  background:#fff;border:0;border-top:1px solid #e6e6ef;
+  padding:1.15rem 1.1rem;text-align:left;
+  text-transform:uppercase;font-size:1rem;font-weight:600;letter-spacing:.03rem;
+  color:#5b5590;cursor:pointer;
+}
+.db-menu-list button:nth-child(-n+5){font-size:1.02rem}
+.db-menu-icon-row svg{width:1.5rem;height:1.5rem;color:#8b86a3;flex:0 0 auto}
+.db-logout{width:100%;margin-top:1rem;border-radius:0;border:0;text-align:left;background:#5f5a94}
+.db-logout span{text-align:left}
