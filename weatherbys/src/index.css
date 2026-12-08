@@ -622,3 +622,5 @@ body.no-nav{padding-top:0}
 .db-menu-icon-row svg{width:1.5rem;height:1.5rem;color:#8b86a3;flex:0 0 auto}
 .db-logout{width:100%;margin-top:1rem;border-radius:0;border:0;text-align:left;background:#5f5a94}
 .db-logout span{text-align:left}
+.login-error{background:#fdeaea;color:#8c2f2f;border-radius:.5rem;padding:.6rem .8rem;font-size:.85rem;margin:0}
+.login-submit:disabled{opacity:.65;cursor:progress}
