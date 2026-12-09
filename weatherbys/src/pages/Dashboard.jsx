@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { format, toPence } from '../lib/money'
 import * as api from '../lib/api'
+import Select from '../components/Select'
 
 const Gauge = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -97,26 +98,49 @@ function AccountDetail({ id, go }) {
 function Payments({ accounts, payeeList, onDone }) {
   const [tab, setTab] = useState('pay')
   const [form, setForm] = useState({ from: accounts[0]?.id ?? '', to: accounts[1]?.id ?? '', payee: '', amount: '', reference: '' })
+  const [fresh, setFresh] = useState(false)
+  const [intl, setIntl] = useState(false)
+  const [np, setNp] = useState({ name: '', sort: '', number: '', iban: '', bic: '', country: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [receipt, setReceipt] = useState(null)
   const idem = useRef(crypto.randomUUID())
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const setN = (k) => (e) => setNp({ ...np, [k]: e.target.value })
+
+  const [switching, setSwitching] = useState(false)
+
+  function toggleFresh() {
+    if (switching) return
+    setSwitching(true)
+    setTimeout(() => {
+      setFresh((f) => !f)
+      setSwitching(false)
+    }, 900)
+  }
 
   async function submit(e) {
     e.preventDefault()
     setErr('')
     const pence = toPence(form.amount)
     if (!pence) return setErr('Enter an amount')
+    if (tab === 'pay' && !fresh && !form.payee) return setErr('Choose a payee or add a new one')
+
     setBusy(true)
     try {
       const res = tab === 'pay'
-        ? await api.payPayee(form.from, form.payee, pence, form.reference, idem.current)
+        ? (fresh
+            ? await api.payExternal(form.from, np, pence, form.reference, idem.current)
+            : await api.payPayee(form.from, form.payee, pence, form.reference, idem.current))
         : await api.transfer(form.from, form.to, pence, form.reference, idem.current)
+
       if (res.error) throw new Error(res.error.message)
-      setReceipt({ amount: pence, ref: form.reference })
-      setForm({ ...form, amount: '', reference: '' })
+
+      setReceipt({ amount: pence, ref: form.reference, name: fresh ? np.name : payeeList.find((p2) => p2.id === form.payee)?.name })
+      setForm({ ...form, amount: '', reference: '', payee: '' })
+      setNp({ name: '', sort: '', number: '', iban: '', bic: '', country: '' })
+      setFresh(false)
       idem.current = crypto.randomUUID()
       onDone()
     } catch (e2) {
@@ -133,6 +157,7 @@ function Payments({ accounts, payeeList, onDone }) {
           <span className="db-receipt-tick">✓</span>
           <h2>Payment sent</h2>
           <p className="db-receipt-amt">{format(receipt.amount)}</p>
+          {receipt.name && <p className="db-receipt-ref">To {receipt.name}</p>}
           {receipt.ref && <p className="db-receipt-ref">Reference {receipt.ref}</p>}
           <p className="db-note">It will appear on your statement shortly.</p>
           <button className="db-cta" onClick={() => setReceipt(null)}>Make another payment</button>
@@ -150,25 +175,61 @@ function Payments({ accounts, payeeList, onDone }) {
       </div>
 
       <form className="db-form" onSubmit={submit}>
-        <label className="f"><span>From</span>
-          <select value={form.from} onChange={set('from')}>
-            {accounts.map((a) => <option key={a.id} value={a.id}>{a.name} — {format(a.balance_pence, a.currency)}</option>)}
-          </select>
-        </label>
+        <div className="f"><span>From</span>
+          <Select value={form.from} onChange={(v) => setForm({ ...form, from: v })}
+            options={accounts.map((a) => ({ value: a.id, label: `${a.name} — ${format(a.balance_pence, a.currency)}` }))} />
+        </div>
 
-        {tab === 'pay' ? (
-          <label className="f"><span>Payee</span>
-            <select value={form.payee} onChange={set('payee')} required>
-              <option value="">Select a payee</option>
-              {payeeList.map((p) => <option key={p.id} value={p.id}>{p.name} — {p.sort_code} · {p.account_number}</option>)}
-            </select>
-          </label>
-        ) : (
-          <label className="f"><span>To</span>
-            <select value={form.to} onChange={set('to')}>
-              {accounts.filter((a) => a.id !== form.from).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
-          </label>
+        {tab === 'pay' && !fresh && (
+          <div className="f"><span>Payee</span>
+            <Select value={form.payee} onChange={(v) => setForm({ ...form, payee: v })} placeholder="Select a payee"
+              options={payeeList.map((p2) => ({ value: p2.id, label: `${p2.name} — ${p2.iban || `${p2.sort_code} · ${p2.account_number}`}` }))} />
+          </div>
+        )}
+
+        {tab === 'pay' && (
+          <button
+            type="button"
+            className="db-addpayee"
+            onClick={toggleFresh}
+            disabled={switching}
+            aria-busy={switching}
+          >
+            {switching
+              ? <span className="db-addpayee-busy"><span className="dot" />Loading…</span>
+              : fresh ? '← Use a saved payee' : '+ Pay a new account'}
+          </button>
+        )}
+
+        {tab === 'pay' && fresh && (
+          <>
+            <label className="f"><span>Account name</span><input value={np.name} onChange={setN('name')} placeholder="Who are you paying?" required /></label>
+
+            <div className="db-seg db-seg-sm">
+              <button type="button" className={!intl ? 'on' : ''} onClick={() => setIntl(false)}>UK</button>
+              <button type="button" className={intl ? 'on' : ''} onClick={() => setIntl(true)}>International</button>
+            </div>
+
+            {intl ? (
+              <>
+                <label className="f"><span>Country</span><input value={np.country} onChange={setN('country')} placeholder="e.g. France" required /></label>
+                <label className="f"><span>IBAN</span><input value={np.iban} onChange={setN('iban')} placeholder="FR76 3000 6000 0112 3456 7890 189" required /></label>
+                <label className="f"><span>BIC / SWIFT</span><input value={np.bic} onChange={setN('bic')} placeholder="ABCDEFGH" required /></label>
+              </>
+            ) : (
+              <>
+                <label className="f"><span>Sort code</span><input value={np.sort} onChange={setN('sort')} placeholder="00-00-00" required /></label>
+                <label className="f"><span>Account number</span><input value={np.number} onChange={setN('number')} placeholder="12345678" inputMode="numeric" required /></label>
+              </>
+            )}
+          </>
+        )}
+
+        {tab === 'move' && (
+          <div className="f"><span>To</span>
+            <Select value={form.to} onChange={(v) => setForm({ ...form, to: v })}
+              options={accounts.filter((a) => a.id !== form.from).map((a) => ({ value: a.id, label: a.name }))} />
+          </div>
         )}
 
         <label className="f"><span>Amount</span><input inputMode="decimal" placeholder="0.00" value={form.amount} onChange={set('amount')} required /></label>
@@ -357,7 +418,7 @@ function EditDash({ data, refresh }) {
   )
 }
 
-function Menu({ onPick, onClose, onLogout }) {
+function Menu({ onPick, onClose, onLogout, name }) {
   const rows = [['Dashboard', 'home'], ['Edit dashboard', 'edit'], ['Accounts', 'accounts'], ['Payments', 'payments'], ['Services', 'services']]
   return (
     <div className="db-menu-wrap">
@@ -380,7 +441,7 @@ function Menu({ onPick, onClose, onLogout }) {
         </nav>
         <button className="db-logout" onClick={onLogout}>
           <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M12 3v9" /><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M6.5 6.5a8 8 0 1 0 11 0" /></svg>
-          <span><small>Logged in as Jamie Test7</small>Logout</span>
+          <span><small>Logged in as {name}</small>Logout</span>
         </button>
       </div>
       <button className="db-scrim" aria-label="Close" onClick={onClose} />
@@ -472,7 +533,7 @@ export default function Dashboard() {
       {view === 'settings' && <Settings data={data} refresh={load} />}
       {view === 'edit' && <EditDash data={data} refresh={load} />}
 
-      {menu && <Menu onPick={pick} onClose={() => setMenu(false)} onLogout={() => { setMenu(false); setLogout(true) }} />}
+      {menu && <Menu name={data.profile?.user_id} onPick={pick} onClose={() => setMenu(false)} onLogout={() => { setMenu(false); setLogout(true) }} />}
 
       {logout && (
         <div className="db-modal-wrap">

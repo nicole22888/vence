@@ -86,3 +86,10 @@ export async function sendMessage(subject, body) {
   const { error } = await supabase.from('messages').insert({ subject, body })
   if (error) throw new Error(error.message)
 }
+
+export const payExternal = (from, p, pence, reference, idem) =>
+  supabase.rpc('pay_external', {
+    p_from: from, p_name: p.name, p_sort: p.sort, p_number: p.number,
+    p_iban: p.iban || null, p_bic: p.bic || null, p_country: p.country || null,
+    p_amount: pence, p_reference: reference, p_idem: idem,
+  })
