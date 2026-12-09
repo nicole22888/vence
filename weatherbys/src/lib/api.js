@@ -4,14 +4,11 @@ export async function signIn(userId, password) {
   const { data: email, error } = await supabase.rpc('resolve_user_id', { p_user_id: userId })
   if (error) throw new Error('Could not reach the sign-in service')
   if (!email) throw new Error('Unknown User ID')
-
   const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
   if (authError) throw new Error('User ID or password is incorrect')
 }
 
-export async function signOut() {
-  await supabase.auth.signOut()
-}
+export const signOut = () => supabase.auth.signOut()
 
 export async function session() {
   const { data } = await supabase.auth.getSession()
@@ -19,32 +16,38 @@ export async function session() {
 }
 
 export async function bootstrap() {
-  const [{ data: profile }, { data: accounts }, { data: settings }, { data: devices }] = await Promise.all([
+  await supabase.rpc('process_due_orders')
+  const [profile, accounts, settings, devices] = await Promise.all([
     supabase.from('profiles').select('*').single(),
     supabase.from('accounts').select('*').order('created_at'),
     supabase.from('settings').select('*').single(),
     supabase.from('devices').select('*').order('last_seen', { ascending: false }),
   ])
-  await supabase.rpc('process_due_orders')
-  return { profile, accounts: accounts ?? [], settings, devices: devices ?? [] }
+  return {
+    profile: profile.data,
+    accounts: accounts.data ?? [],
+    settings: settings.data,
+    devices: devices.data ?? [],
+  }
+}
+
+export async function account(id) {
+  const { data } = await supabase.from('accounts').select('*').eq('id', id).single()
+  return data
 }
 
 export async function transactions(accountId) {
   const { data } = await supabase
-    .from('transactions')
-    .select('*')
+    .from('transactions').select('*')
     .eq('account_id', accountId)
-    .order('created_at', { ascending: false })
-    .limit(60)
+    .order('created_at', { ascending: false }).limit(80)
   return data ?? []
 }
 
 export async function recent() {
   const { data } = await supabase
-    .from('transactions')
-    .select('*, accounts(name)')
-    .order('created_at', { ascending: false })
-    .limit(8)
+    .from('transactions').select('*, accounts(name)')
+    .order('created_at', { ascending: false }).limit(8)
   return data ?? []
 }
 
@@ -64,8 +67,18 @@ export async function addPayee(name, sort, number) {
   if (error) throw new Error(error.message)
 }
 
+export async function saveWidgets(widgets) {
+  const { data } = await supabase.from('settings').update({ widgets }).select().single()
+  return data
+}
+
 export async function saveSettings(patch) {
   const { error } = await supabase.from('settings').update(patch).eq('owner', (await supabase.auth.getUser()).data.user.id)
+  if (error) throw new Error(error.message)
+}
+
+export async function updateProfile(patch) {
+  const { error } = await supabase.from('profiles').update(patch).eq('id', (await supabase.auth.getUser()).data.user.id)
   if (error) throw new Error(error.message)
 }
 

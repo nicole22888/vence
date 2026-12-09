@@ -624,3 +624,12 @@ body.no-nav{padding-top:0}
 .db-logout span{text-align:left}
 .login-error{background:#fdeaea;color:#8c2f2f;border-radius:.5rem;padding:.6rem .8rem;font-size:.85rem;margin:0}
 .login-submit:disabled{opacity:.65;cursor:progress}
+.sk{height:6rem;border-radius:.9rem;background:linear-gradient(90deg,#e9e9f2 25%,#f3f3f8 37%,#e9e9f2 63%);background-size:400% 100%;animation:shim 1.3s infinite;margin-bottom:.9rem}
+@keyframes shim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.db-receipt{background:#fff;border:1px solid #dcdcea;border-radius:1rem;padding:2rem 1.4rem;text-align:center;margin-top:1rem}
+.db-receipt-tick{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:100rem;background:#1c7a4a;color:#fff;font-size:1.5rem;margin-bottom:1rem}
+.db-receipt h2{font-size:1.4rem;margin:0 0 .5rem}
+.db-receipt-amt{font-family:var(--serif);font-size:2rem;margin:0 0 .4rem}
+.db-receipt-ref{font-size:.85rem;color:#6b6588;margin:0 0 1rem}
+.st-badge{font-size:.8rem;color:#8b86a3;font-weight:600}
+.db-account{width:100%;text-align:left;font-family:var(--sans);cursor:pointer}

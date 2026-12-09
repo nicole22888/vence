@@ -1,30 +1,7 @@
-import { useEffect, useState } from 'react'
-
-const ACCOUNTS = [
-  { name: 'Private Current Account', sort: '83-91-55', num: '12345678', balance: '57,380.15', ccy: 'GBP', type: 'Current' },
-  { name: 'Sterling Savings', sort: '83-91-55', num: '44120983', balance: '104,980.10', ccy: 'GBP', type: 'Savings' },
-  { name: 'US Dollar Current', sort: '83-91-55', num: '77820145', balance: '6,240.00', ccy: 'USD', type: 'Currency' },
-]
-
-const TX = [
-  { who: 'Larry Watson', when: 'Today', amount: '1,400.00', after: '58,780.15' },
-  { who: 'Waitrose Edinburgh', when: 'Today', amount: '64.20', after: '57,380.15', out: true },
-  { who: 'Larry Watson', when: 'Yesterday', amount: '250.00', after: '57,444.35' },
-  { who: 'Scottish Power', when: 'Yesterday', amount: '128.40', after: '57,194.35', out: true },
-  { who: 'Hampden & Co', when: '10 Aug', amount: '4,120.00', after: '57,322.75' },
-]
-
-const UPCOMING = [
-  { who: 'Scottish Power', when: '18 Aug', amount: '£128.40' },
-  { who: 'Standing order — Savings', when: '1 Sep', amount: '£2,000.00' },
-  { who: 'Card payment — BA', when: '4 Sep', amount: '£612.00' },
-]
-
-const PAYEES = [
-  { name: 'Larry Watson', detail: '83-91-55 · 88112233' },
-  { name: 'Mhairi Campbell', detail: '60-12-44 · 40119922' },
-  { name: 'HMRC', detail: '08-32-10 · 12001039' },
-]
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { format, toPence } from '../lib/money'
+import * as api from '../lib/api'
 
 const Gauge = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -33,15 +10,14 @@ const Gauge = () => (
   </svg>
 )
 
-function Toggle({ label, hint, on: initial }) {
-  const [on, setOn] = useState(initial)
-  return (
-    <div className="st-row">
-      <div><p>{label}</p>{hint && <small>{hint}</small>}</div>
-      <button className={`sw ${on ? 'on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={() => setOn(!on)}><span /></button>
-    </div>
-  )
-}
+const Toggle = ({ label, hint, value, onChange }) => (
+  <div className="st-row">
+    <div><p>{label}</p>{hint && <small>{hint}</small>}</div>
+    <button className={`sw ${value ? 'on' : ''}`} role="switch" aria-checked={value} aria-label={label} onClick={() => onChange(!value)}><span /></button>
+  </div>
+)
+
+const Skel = () => <div className="sk" aria-hidden="true" />
 
 function Splash() {
   useEffect(() => {
@@ -57,129 +33,291 @@ function Splash() {
   return null
 }
 
-function Home({ go }) {
-  return (
-    <div className="db-body">
-      <p className="db-greet">Good afternoon, Mr Hampden</p>
+function AccountDetail({ id, go }) {
+  const [acc, setAcc] = useState(null)
+  const [tx, setTx] = useState([])
+  const [tab, setTab] = useState('tx')
 
-      <section className="db-total">
-        <span className="db-total-label">Total balance</span>
-        <p className="db-total-fig">£168,600.25</p>
-        <p className="db-total-meta">Across 3 accounts · updated 09:42</p>
+  useEffect(() => {
+    if (!id) return
+    api.account(id).then(setAcc)
+    api.transactions(id).then(setTx)
+  }, [id])
+
+  if (!acc) return <div className="db-body"><Skel /></div>
+
+  const pending = tx.filter((t) => t.status === 'pending').reduce((n, t) => n + (t.direction === 'debit' ? t.amount_pence : 0), 0)
+
+  return (
+    <div className="acc-body">
+      <header className="acc-head">
+        <button onClick={() => go('home')} aria-label="Back"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" d="M15 5l-7 7 7 7" /></svg></button>
+        <div className="acc-head-mid"><h1>{acc.name}</h1><p>{acc.sort_code} &middot; {acc.account_number}</p></div>
+        <button aria-label="Filter"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="M4 8h16M7 14h10" /></svg></button>
+      </header>
+
+      <section className="acc-balance">
+        <p className="acc-amount">{format(acc.balance_pence, acc.currency)}</p>
+        <p className="acc-avail">Balance after pending</p>
+        {acc.overdraft_pence > 0 && <p className="acc-od">Overdraft limit {format(acc.overdraft_pence, acc.currency)}</p>}
+        <div className="acc-actions">
+          <button onClick={() => go('payments')}><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" /></svg><span>Payment</span></button>
+          <button onClick={() => go('payments')}><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M5 9h12l-3.5-3.5M19 15H7l3.5 3.5" /></svg><span>Move money</span></button>
+        </div>
       </section>
 
-      <div className="db-quick">
-        {[['Pay', 'M5 12h14M13 6l6 6-6 6'], ['Transfer', 'M5 9h12l-3.5-3.5M19 15H7l3.5 3.5'], ['Statements', 'M7 3h7l5 5v13H7z'], ['Messages', 'M4 5h16v11H9l-4 4V5z']].map(([l, d]) => (
-          <button key={l} onClick={() => go(l === 'Pay' || l === 'Transfer' ? 'payments' : 'services')}>
-            <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" d={d} /></svg>
-            <span>{l}</span>
-          </button>
-        ))}
+      <div className="acc-tabs">
+        <button className={tab === 'tx' ? 'on' : ''} onClick={() => setTab('tx')}>Transactions</button>
+        <button className={tab === 'details' ? 'on' : ''} onClick={() => setTab('details')}>Account details</button>
       </div>
 
-      <h2 className="db-label">Your accounts</h2>
-      <div className="db-accounts">
-        {ACCOUNTS.map((a) => (
-          <a className="db-account" key={a.num} href="/dashboard/account">
-            <span className="db-account-top">
-              <span className="db-account-type">{a.type}</span>
-              <span className="db-account-name">{a.name}</span>
-            </span>
-            <span className="db-account-fig"><em>{a.ccy}</em>{a.balance}</span>
-            <span className="db-account-meta">{a.sort} · ···· {a.num.slice(-4)}</span>
-          </a>
-        ))}
-      </div>
-      <h2 className="db-label">Recent activity</h2>
-      <ul className="db-list">
-        {TX.slice(0, 4).map((t) => (
-          <li key={t.who + t.when}><span>{t.who}<small>{t.when}</small></span><b className={t.out ? 'out' : 'in'}>{t.out ? '−' : '+'}£{t.amount}</b></li>
-        ))}
-      </ul>
-
-      <div className="db-banker">
-        <p className="db-banker-k">Your banker</p>
-        <p className="db-banker-n">Eleanor Ross</p>
-        <p className="db-banker-m">Direct line 0131 285 2020 · usually replies within 2 hours</p>
-        <button className="db-banker-b" onClick={() => go('contact')}>Send a message</button>
-      </div>
+      {tab === 'tx' ? (
+        <div className="acc-list">
+          {tx.length === 0 && <p className="db-note" style={{ padding: '1.2rem' }}>No transactions yet.</p>}
+          {tx.map((t) => (
+            <div className="acc-row" key={t.id}>
+              <span className="acc-arrow"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d={t.direction === 'debit' ? 'M20 12H5M11 6l-6 6 6 6' : 'M4 12h15M13 6l6 6-6 6'} /></svg></span>
+              <span className="acc-who">{t.counterparty || 'Transaction'}<small>{new Date(t.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{t.status === 'pending' ? ' · pending' : ''}</small></span>
+              <span className="acc-amt">{t.direction === 'debit' ? '−' : ''}{format(t.amount_pence, acc.currency)}<small>{t.running_balance_pence != null ? format(t.running_balance_pence, acc.currency) : ''}</small></span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="acc-list acc-details">
+          <p><strong>Sort code</strong> {acc.sort_code}</p>
+          <p><strong>Account number</strong> {acc.account_number}</p>
+          <p><strong>Currency</strong> {acc.currency}</p>
+          <p><strong>Daily limit</strong> {format(acc.daily_limit_pence, acc.currency)}</p>
+        </div>
+      )}
     </div>
   )
 }
 
-function Payments() {
+function Payments({ accounts, payeeList, onDone }) {
   const [tab, setTab] = useState('pay')
+  const [form, setForm] = useState({ from: accounts[0]?.id ?? '', to: accounts[1]?.id ?? '', payee: '', amount: '', reference: '' })
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [receipt, setReceipt] = useState(null)
+  const idem = useRef(crypto.randomUUID())
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  async function submit(e) {
+    e.preventDefault()
+    setErr('')
+    const pence = toPence(form.amount)
+    if (!pence) return setErr('Enter an amount')
+    setBusy(true)
+    try {
+      const res = tab === 'pay'
+        ? await api.payPayee(form.from, form.payee, pence, form.reference, idem.current)
+        : await api.transfer(form.from, form.to, pence, form.reference, idem.current)
+      if (res.error) throw new Error(res.error.message)
+      setReceipt({ amount: pence, ref: form.reference })
+      setForm({ ...form, amount: '', reference: '' })
+      idem.current = crypto.randomUUID()
+      onDone()
+    } catch (e2) {
+      setErr(e2.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (receipt) {
+    return (
+      <div className="db-body">
+        <div className="db-receipt">
+          <span className="db-receipt-tick">✓</span>
+          <h2>Payment sent</h2>
+          <p className="db-receipt-amt">{format(receipt.amount)}</p>
+          {receipt.ref && <p className="db-receipt-ref">Reference {receipt.ref}</p>}
+          <p className="db-note">It will appear on your statement shortly.</p>
+          <button className="db-cta" onClick={() => setReceipt(null)}>Make another payment</button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="db-body">
-      <h2 className="db-sub">Payments</h2>
       <div className="db-seg">
-        {[['pay', 'Pay someone'], ['move', 'Move money'], ['so', 'Standing orders']].map(([id, l]) => (
+        {[['pay', 'Pay someone'], ['move', 'Move money']].map(([id, l]) => (
           <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>
         ))}
       </div>
 
-      {tab !== 'so' ? (
-        <form className="db-form" onSubmit={(e) => e.preventDefault()}>
-          {tab === 'move' && (
-            <label className="f"><span>From account</span><select><option>Private Current Account — £57,380.15</option><option>Sterling Savings — £104,980.10</option></select></label>
-          )}
-          <label className="f"><span>{tab === 'move' ? 'To account' : 'Payee'}</span><select><option>{tab === 'move' ? 'Sterling Savings — £104,980.10' : 'Select a payee'}</option>{tab === 'pay' && PAYEES.map((p) => <option key={p.name}>{p.name} — {p.detail}</option>)}</select></label>
-          <label className="f"><span>Amount</span><input inputMode="decimal" placeholder="0.00" /></label>
-          <label className="f"><span>Reference</span><input placeholder="Optional" /></label>
-          <label className="f"><span>Date</span><input type="date" /></label>
-          <button className="db-cta">Continue</button>
-        </form>
-      ) : (
-        <ul className="db-list">
-          <li><span>Standing order — Savings<small>£2,000.00 monthly · next 1 Sep</small></span><b>Active</b></li>
-          <li><span>Scottish Power<small>£128.40 monthly · next 18 Aug</small></span><b>Active</b></li>
-        </ul>
+      <form className="db-form" onSubmit={submit}>
+        <label className="f"><span>From</span>
+          <select value={form.from} onChange={set('from')}>
+            {accounts.map((a) => <option key={a.id} value={a.id}>{a.name} — {format(a.balance_pence, a.currency)}</option>)}
+          </select>
+        </label>
+
+        {tab === 'pay' ? (
+          <label className="f"><span>Payee</span>
+            <select value={form.payee} onChange={set('payee')} required>
+              <option value="">Select a payee</option>
+              {payeeList.map((p) => <option key={p.id} value={p.id}>{p.name} — {p.sort_code} · {p.account_number}</option>)}
+            </select>
+          </label>
+        ) : (
+          <label className="f"><span>To</span>
+            <select value={form.to} onChange={set('to')}>
+              {accounts.filter((a) => a.id !== form.from).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </label>
+        )}
+
+        <label className="f"><span>Amount</span><input inputMode="decimal" placeholder="0.00" value={form.amount} onChange={set('amount')} required /></label>
+        <label className="f"><span>Reference</span><input placeholder="Optional" value={form.reference} onChange={set('reference')} maxLength={18} /></label>
+
+        {err && <p className="login-error" role="alert">{err}</p>}
+        <button className="db-cta" disabled={busy}>{busy ? 'Sending…' : 'Continue'}</button>
+      </form>
+    </div>
+  )
+}
+
+function Home({ data, recent, go, openAccount }) {
+  const w = data.settings?.widgets ?? {}
+  const total = data.accounts.reduce((n, a) => n + (a.currency === 'GBP' ? a.balance_pence : 0), 0)
+
+  return (
+    <div className="db-body">
+      <p className="db-greet">Good afternoon, {data.profile?.short_name || data.profile?.full_name}</p>
+
+      {w.total !== false && (
+        <section className="db-total">
+          <span className="db-total-label">Total balance</span>
+          <p className="db-total-fig">{format(total)}</p>
+          <p className="db-total-meta">Across {data.accounts.length} accounts</p>
+        </section>
       )}
 
-      <h2 className="db-label">Payees</h2>
-      <ul className="db-list">
-        {PAYEES.map((p) => <li key={p.name}><span>{p.name}<small>{p.detail}</small></span><b>Edit</b></li>)}
-      </ul>
+      {w.quick !== false && (
+        <div className="db-quick">
+          {[['Pay', 'payments'], ['Transfer', 'payments'], ['Statements', 'services'], ['Messages', 'contact']].map(([l, v]) => (
+            <button key={l} onClick={() => go(v)}>
+              <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" /></svg>
+              <span>{l}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {w.accounts !== false && (
+        <>
+          <h2 className="db-label">Your accounts</h2>
+          <div className="db-accounts">
+            {data.accounts.map((a) => (
+              <button className="db-account" key={a.id} onClick={() => openAccount(a.id)}>
+                <span className="db-account-top"><span className="db-account-type">{a.type}</span><span className="db-account-name">{a.name}</span></span>
+                <span className="db-account-fig"><em>{a.currency}</em>{format(a.balance_pence, a.currency)}</span>
+                <span className="db-account-meta">{a.sort_code} · ···· {a.account_number?.slice(-4)}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {w.recent !== false && (
+        <>
+          <h2 className="db-label">Recent activity</h2>
+          <ul className="db-list">
+            {recent.length === 0 && <li><span>No activity yet</span></li>}
+            {recent.map((t) => (
+              <li key={t.id}>
+                <span>{t.counterparty || 'Transaction'}<small>{new Date(t.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {t.accounts?.name}</small></span>
+                <b className={t.direction === 'credit' ? 'in' : 'out'}>{t.direction === 'credit' ? '+' : '−'}{format(t.amount_pence)}</b>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {w.banker !== false && (
+        <div className="db-banker">
+          <p className="db-banker-k">Your banker</p>
+          <p className="db-banker-n">Eleanor Ross</p>
+          <p className="db-banker-m">Direct line 0131 285 2020 · usually replies within 2 hours</p>
+          <button className="db-banker-b" onClick={() => go('contact')}>Send a message</button>
+        </div>
+      )}
     </div>
   )
 }
 
-function Accounts() {
-  return (
-    <div className="db-body">
-      <h2 className="db-sub">Accounts</h2>
-      {ACCOUNTS.map((a) => (
-        <a className="db-account" key={a.num} href="/dashboard/account">
-          <span className="db-account-top"><span className="db-account-type">{a.type}</span><span className="db-account-name">{a.name}</span></span>
-          <span className="db-account-fig"><em>{a.ccy}</em>{a.balance}</span>
-          <span className="db-account-meta">{a.sort} · {a.num}</span>
-        </a>
-      ))}
-      <h2 className="db-label">Open a new account</h2>
-      <ul className="db-list">
-        <li><span>Fixed term deposit<small>1–24 months, from £50,000</small></span><b>Enquire</b></li>
-        <li><span>Multi-currency account<small>GBP, USD, EUR, CHF</small></span><b>Enquire</b></li>
-      </ul>
-    </div>
-  )
-}
+function Settings({ data, refresh }) {
+  const [profile, setProfile] = useState({ full_name: data.profile?.full_name ?? '', email: data.profile?.email ?? '' })
+  const [saved, setSaved] = useState(false)
 
-function Services() {
-  const items = ['Statements & documents', 'Cards', 'Apple Pay & Google Pay', 'International payments', 'Cheque deposit', 'Exchange rate calculator', 'Open banking', 'Bereavement support']
+  const save = async (e) => {
+    e.preventDefault()
+    await api.updateProfile(profile)
+    setSaved(true)
+    refresh()
+    setTimeout(() => setSaved(false), 2000)
+  }
+
+  const notify = data.settings?.notify ?? {}
+  const setNotify = (k, v) => api.saveSettings({ notify: { ...notify, [k]: v } }).then(refresh)
+
   return (
     <div className="db-body">
-      <h2 className="db-sub">Services</h2>
-      <div className="db-tiles">
-        {items.map((i) => <a key={i} href="#">{i}</a>)}
+      <h3 className="st-h">Profile</h3>
+      <form className="db-form" onSubmit={save}>
+        <label className="f"><span>Name</span><input value={profile.full_name} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} /></label>
+        <label className="f"><span>Email</span><input value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></label>
+        <button className="db-cta">{saved ? 'Saved' : 'Save profile'}</button>
+      </form>
+
+      <h3 className="st-h">Security</h3>
+      <div className="st-box">
+        <div className="st-row"><div><p>User ID</p><small>{data.profile?.user_id}</small></div><span className="st-badge">Fixed</span></div>
+        <div className="st-row"><div><p>Daily payment limit</p><small>Per account</small></div><span className="st-badge">{format(data.accounts[0]?.daily_limit_pence ?? 0)}</span></div>
       </div>
+
+      <h3 className="st-h">Notifications</h3>
+      <div className="st-box">
+        <Toggle label="Payment received" value={notify.received ?? false} onChange={(v) => setNotify('received', v)} />
+        <Toggle label="Card used abroad" value={notify.abroad ?? false} onChange={(v) => setNotify('abroad', v)} />
+        <Toggle label="Low balance alerts" value={notify.low ?? false} onChange={(v) => setNotify('low', v)} />
+        <Toggle label="Product news" value={notify.news ?? false} onChange={(v) => setNotify('news', v)} />
+      </div>
+
+      <h3 className="st-h">Statements</h3>
+      <div className="st-box">
+        <Toggle label="Paperless statements" hint="Downloadable for 7 years" value={data.settings?.paperless ?? false} onChange={(v) => api.saveSettings({ paperless: v }).then(refresh)} />
+      </div>
+
+      <h3 className="st-h">Trusted devices</h3>
+      <ul className="db-list">
+        {data.devices.length === 0 && <li><span>No devices recorded</span></li>}
+        {data.devices.map((d) => <li key={d.id}><span>{d.label}<small>{d.location}</small></span><b>{d.current ? 'Current' : 'Remove'}</b></li>)}
+      </ul>
     </div>
   )
 }
 
 function Contact() {
+  const [f, setF] = useState({ subject: '', body: '' })
+  const [sent, setSent] = useState(false)
+  const [err, setErr] = useState('')
+
+  async function submit(e) {
+    e.preventDefault()
+    try {
+      await api.sendMessage(f.subject, f.body)
+      setSent(true)
+      setF({ subject: '', body: '' })
+    } catch (e2) { setErr(e2.message) }
+  }
+
   return (
     <div className="db-body">
-      <h2 className="db-sub">Contact</h2>
       <div className="db-banker">
         <p className="db-banker-k">Your private banker</p>
         <p className="db-banker-n">Eleanor Ross</p>
@@ -187,10 +325,11 @@ function Contact() {
         <p className="db-banker-m">20/21 Charlotte Square, Edinburgh EH2 4DF</p>
       </div>
       <h2 className="db-label">Secure message</h2>
-      <form className="db-form" onSubmit={(e) => e.preventDefault()}>
-        <label className="f"><span>Subject</span><input placeholder="What is this about?" /></label>
-        <label className="f"><span>Message</span><textarea rows="4" placeholder="Never include your full password or one-time codes." /></label>
-        <button className="db-cta">Send securely</button>
+      <form className="db-form" onSubmit={submit}>
+        <label className="f"><span>Subject</span><input value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} required /></label>
+        <label className="f"><span>Message</span><textarea rows="4" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} required /></label>
+        {err && <p className="login-error">{err}</p>}
+        <button className="db-cta">{sent ? 'Message sent' : 'Send securely'}</button>
       </form>
       <h2 className="db-label">24-hour lines</h2>
       <ul className="db-list">
@@ -201,84 +340,32 @@ function Contact() {
   )
 }
 
-function Settings() {
+function EditDash({ data, refresh }) {
+  const w = data.settings?.widgets ?? {}
+  const set = (k, v) => api.saveWidgets({ ...w, [k]: v }).then(refresh)
   return (
     <div className="db-body">
-      <h2 className="db-sub">Settings</h2>
-
-      <h3 className="st-h">Profile</h3>
-      <form className="db-form" onSubmit={(e) => e.preventDefault()}>
-        <label className="f"><span>Name</span><input defaultValue="Mr Jamie Hampden" /></label>
-        <label className="f"><span>Email</span><input defaultValue="jamie.hampden@example.com" /></label>
-        <label className="f"><span>Mobile</span><input defaultValue="07700 900123" /></label>
-        <button className="db-cta">Save profile</button>
-      </form>
-
-      <h3 className="st-h">Security</h3>
-      <div className="st-box">
-        <div className="st-row"><div><p>Password</p><small>Last changed 42 days ago</small></div><button className="st-link">Change</button></div>
-        <Toggle label="Face ID / fingerprint" hint="Sign in without typing your password" on />
-        <Toggle label="Two-factor authentication" hint="Required for new payees" on />
-        <Toggle label="Confirm payments over £1,000" hint="Extra check in the app" on />
-      </div>
-
-      <h3 className="st-h">Notifications</h3>
-      <div className="st-box">
-        <Toggle label="Payment received" on />
-        <Toggle label="Card used abroad" on />
-        <Toggle label="Low balance alerts" />
-        <Toggle label="Product news" />
-      </div>
-
-      <h3 className="st-h">Statements</h3>
-      <div className="st-box">
-        <Toggle label="Paperless statements" hint="Downloadable for 7 years" on />
-      </div>
-
-      <h3 className="st-h">Trusted devices</h3>
-      <ul className="db-list">
-        <li><span>iPhone 15<small>Edinburgh · this device</small></span><b>Current</b></li>
-        <li><span>MacBook Pro<small>Edinburgh · 2 days ago</small></span><b>Remove</b></li>
-      </ul>
-
-      <h3 className="st-h">Session</h3>
-      <ul className="db-list">
-        <li><span>Signed in as<small>Jamie Test7</small></span><b>User ID</b></li>
-      </ul>
-    </div>
-  )
-}
-
-function EditDash() {
-  return (
-    <div className="db-body">
-      <h2 className="db-sub">Edit dashboard</h2>
       <p className="db-note">Choose what appears on your home screen.</p>
       <div className="st-box">
-        <Toggle label="Total balance" on />
-        <Toggle label="Quick actions" on />
-        <Toggle label="Accounts" on />
-        <Toggle label="Upcoming payments" on />
-        <Toggle label="Recent activity" on />
-        <Toggle label="Your banker" on />
-        <Toggle label="Insights and spending" />
+        <Toggle label="Total balance" value={w.total !== false} onChange={(v) => set('total', v)} />
+        <Toggle label="Quick actions" value={w.quick !== false} onChange={(v) => set('quick', v)} />
+        <Toggle label="Accounts" value={w.accounts !== false} onChange={(v) => set('accounts', v)} />
+        <Toggle label="Recent activity" value={w.recent !== false} onChange={(v) => set('recent', v)} />
+        <Toggle label="Your banker" value={w.banker !== false} onChange={(v) => set('banker', v)} />
       </div>
     </div>
   )
 }
 
 function Menu({ onPick, onClose, onLogout }) {
-  const rows = [
-    ['Dashboard', 'home'], ['Edit dashboard', 'edit'], ['Accounts', 'accounts'],
-    ['Payments', 'payments'], ['Services', 'services'],
-  ]
+  const rows = [['Dashboard', 'home'], ['Edit dashboard', 'edit'], ['Accounts', 'accounts'], ['Payments', 'payments'], ['Services', 'services']]
   return (
     <div className="db-menu-wrap">
       <div className="db-menu">
         <div className="db-menu-head">
           <span className="db-menu-icon"><Gauge /></span>
           <span className="db-menu-title">Dashboard</span>
-          <button className="db-menu-close" aria-label="Close menu" onClick={onClose}>&#10005;</button>
+          <button className="db-menu-close" aria-label="Close" onClick={onClose}>&#10005;</button>
         </div>
         <nav className="db-menu-list">
           {rows.map(([l, v]) => <button key={v} onClick={() => onPick(v)}>{l}</button>)}
@@ -296,86 +383,94 @@ function Menu({ onPick, onClose, onLogout }) {
           <span><small>Logged in as Jamie Test7</small>Logout</span>
         </button>
       </div>
-      <button className="db-scrim" aria-label="Close menu" onClick={onClose} />
+      <button className="db-scrim" aria-label="Close" onClick={onClose} />
     </div>
   )
 }
 
-function AccountDetail() {
-  const [tab, setTab] = useState('tx')
-  return (
-    <main className="acc">
-      <Splash />
-      <header className="acc-head">
-        <a href="/dashboard" aria-label="Back"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" /></svg></a>
-        <div className="acc-head-mid"><h1>Current Account</h1><p>83-91-55 &middot; 12345678</p></div>
-        <button aria-label="Filter"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" d="M4 8h16M7 14h10" /></svg></button>
-      </header>
-      <section className="acc-balance">
-        <p className="acc-amount">£57,380.15</p>
-        <p className="acc-avail">Balance after pending</p>
-        <p className="acc-od">Overdraft limit £5,000</p>
-        <div className="acc-actions">
-          <button><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" /></svg><span>Payment</span></button>
-          <button><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M5 9h12l-3.5-3.5M19 15H7l3.5 3.5" /></svg><span>Move money</span></button>
-        </div>
-      </section>
-      <div className="acc-tabs">
-        <button className={tab === 'tx' ? 'on' : ''} onClick={() => setTab('tx')}>Transactions</button>
-        <button className={tab === 'details' ? 'on' : ''} onClick={() => setTab('details')}>Account details</button>
-      </div>
-      {tab === 'tx' ? (
-        <div className="acc-list">
-          <p className="acc-month">Aug 2023</p>
-          {TX.map((t) => (
-            <div className="acc-row" key={t.who + t.when}>
-              <span className="acc-arrow"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M20 12H5M11 6l-6 6 6 6" /></svg></span>
-              <span className="acc-who">{t.who}<small>{t.when}</small></span>
-              <span className="acc-amt">£{t.amount}<small>£{t.after}</small></span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="acc-list acc-details">
-          <p><strong>Sort code</strong> 83-91-55</p>
-          <p><strong>Account number</strong> 12345678</p>
-          <p><strong>IBAN</strong> GB00 HAMP 8391 5512 3456 78</p>
-          <p><strong>BIC</strong> HAMPGB2L</p>
-        </div>
-      )}
-    </main>
-  )
-}
-
 export default function Dashboard() {
-  const [menu, setMenu] = useState(false)
+  const [data, setData] = useState(null)
+  const [recent, setRecent] = useState([])
+  const [payeeList, setPayeeList] = useState([])
   const [view, setView] = useState('home')
+  const [menu, setMenu] = useState(false)
   const [logout, setLogout] = useState(false)
+  const [accId, setAccId] = useState(null)
+  const [fatal, setFatal] = useState('')
 
-  if (window.location.pathname.replace(/\/$/, '') === '/dashboard/account') return <AccountDetail />
+  const load = useCallback(async () => {
+    try {
+      const d = await api.bootstrap()
+      setData(d)
+      setRecent(await api.recent())
+      setPayeeList(await api.payees())
+    } catch (e) {
+      setFatal(e.message)
+    }
+  }, [])
 
-  const pick = (v) => { setView(v); setMenu(false) }
-  const titles = { home: 'Dashboard', edit: 'Edit dashboard', accounts: 'Accounts', payments: 'Payments', services: 'Services', contact: 'Contact', settings: 'Settings' }
+  useEffect(() => {
+    load()
+    const ch = supabase
+      .channel('tx')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => load())
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [load])
+
+  const titles = useMemo(() => ({ home: 'Dashboard', edit: 'Edit dashboard', accounts: 'Accounts', payments: 'Payments', services: 'Services', contact: 'Contact', settings: 'Settings' }), [])
+
+  if (fatal) return <main className="db"><div className="db-body"><p className="login-error">{fatal}</p></div></main>
+  if (!data) return <main className="db"><div className="db-body"><Skel /><Skel /></div></main>
+
+  const pick = (v) => { setView(v); setAccId(null); setMenu(false) }
+
+  if (accId) {
+    return (
+      <main className="acc">
+        <Splash />
+        <AccountDetail id={accId} go={(v) => { setAccId(null); setView(v) }} />
+      </main>
+    )
+  }
 
   return (
     <main className="db">
       <Splash />
       <header className="db-top">
-        <button className="db-back" aria-label="Back to dashboard" onClick={() => setView('home')} hidden={view === 'home'}>
-          <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" /></svg>
-        </button>
+        {view !== 'home' && (
+         <button className="db-back" aria-label="Back" onClick={() => setView('home')}>
+            <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" /></svg>
+          </button>
+        )}
         <span className="db-top-icon"><Gauge /></span>
         <h1>{titles[view]}</h1>
         <button className="db-burger" aria-label="Menu" onClick={() => setMenu(true)}><span /><span /><span /></button>
       </header>
 
-      {view === 'home' && <Home go={pick} />}
-      {view === 'payments' && <Payments />}
-      {view === 'accounts' && <Accounts />}
-      {view === 'services' && <Services />}
+      {view === 'home' && <Home data={data} recent={recent} go={pick} openAccount={setAccId} />}
+      {view === 'payments' && <Payments accounts={data.accounts} payeeList={payeeList} onDone={load} />}
+      {view === 'accounts' && (
+        <div className="db-body">
+          {data.accounts.map((a) => (
+            <button className="db-account" key={a.id} onClick={() => setAccId(a.id)}>
+              <span className="db-account-top"><span className="db-account-type">{a.type}</span><span className="db-account-name">{a.name}</span></span>
+              <span className="db-account-fig"><em>{a.currency}</em>{format(a.balance_pence, a.currency)}</span>
+              <span className="db-account-meta">{a.sort_code} · {a.account_number}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {view === 'services' && (
+        <div className="db-body">
+          <div className="db-tiles">
+            {['Statements & documents', 'Cards', 'Apple Pay & Google Pay', 'International payments', 'Cheque deposit', 'Exchange rate calculator', 'Open banking', 'Bereavement support'].map((i) => <a key={i} href="#">{i}</a>)}
+          </div>
+        </div>
+      )}
       {view === 'contact' && <Contact />}
-      {view === 'settings' && <Settings />}
-      {view === 'edit' && <EditDash />}
+      {view === 'settings' && <Settings data={data} refresh={load} />}
+      {view === 'edit' && <EditDash data={data} refresh={load} />}
 
       {menu && <Menu onPick={pick} onClose={() => setMenu(false)} onLogout={() => { setMenu(false); setLogout(true) }} />}
 
@@ -386,7 +481,7 @@ export default function Dashboard() {
             <p>You'll need your User ID and password to sign back in.</p>
             <div className="db-modal-b">
               <button onClick={() => setLogout(false)}>Cancel</button>
-              <button className="primary" onClick={() => window.location.assign('/login')}>Log out</button>
+              <button className="primary" onClick={async () => { await api.signOut(); window.location.assign('/login') }}>Log out</button>
             </div>
           </div>
         </div>

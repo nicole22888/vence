@@ -72,7 +72,7 @@ export default function Login() {
         </p>
 
         <div className="login-badges">
-          <img src="/fscs.svg" alt="FSCS Protected" />
+          <img src="https://cdn.craft.cloud/019db931-b985-7148-ac09-8f1d1e20d1a6/assets/content/hampden/images/FSCS_Protected-Badge-RGB_Landscape_PURPLE-Pos_2025-12-17-121320_tdyh.png?fit=cover&quality=82&width=640" alt="FSCS Protected" />
           <span className="take-five" aria-label="Take Five to stop fraud"><strong>TAKE</strong><strong>FIVE</strong><small>TO STOP FRAUD</small></span>
         </div>
       </div>
