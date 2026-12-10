@@ -369,7 +369,7 @@ function Home({ data, recent, go, openAccount }) {
 
       {w.banker !== false && (
         <div className="db-banker">
-          <p className="db-banker-k">Your banker</p>
+          <p className="db-banker-k">Account Manager</p>
           <p className="db-banker-n">Eleanor Ross</p>
           <p className="db-banker-m">Direct line 0131 285 2020 · usually replies within 2 hours</p>
           <button className="db-banker-b" onClick={() => go('contact')}>Send a message</button>
@@ -448,12 +448,12 @@ function Contact() {
   return (
     <div className="db-body">
       <div className="db-banker">
-        <p className="db-banker-k">Your private banker</p>
+        <p className="db-banker-k">Your private account manager</p>
         <p className="db-banker-n">Eleanor Ross</p>
         <p className="db-banker-m">0131 285 2020 · eleanor.ross@hampdenbank.com</p>
         <p className="db-banker-m">20/21 Charlotte Square, Edinburgh EH2 4DF</p>
       </div>
-      <h2 className="db-label">Secure message</h2>
+      <h2 className="db-label"> message</h2>
       <form className="db-form" onSubmit={submit}>
         <label className="f"><span>Subject</span><input value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} required /></label>
         <label className="f"><span>Message</span><textarea rows="4" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} required /></label>
