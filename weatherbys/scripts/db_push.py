@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Apply supabase/migrations/*.sql to the database in filename order.
-
-Tracks applied versions in public.schema_migrations so re-runs are no-ops.
-Usage:
-  python scripts/db_push.py --check    # show state only
-  python scripts/db_push.py            # apply pending migrations
-"""
+"""Apply supabase/migrations/*.sql in filename order."""
 
 import os
 import sys
@@ -23,6 +17,8 @@ DSN = os.getenv("SUPABASE_DB_URL")
 if not DSN:
     sys.exit("SUPABASE_DB_URL missing from .env.local")
 
+OPTS = "-c lock_timeout=8000 -c statement_timeout=180000"
+
 
 def version_of(path: Path) -> str:
     return path.name.split("_", 1)[0]
@@ -30,8 +26,9 @@ def version_of(path: Path) -> str:
 
 def main() -> None:
     check_only = "--check" in sys.argv
+    print("connecting ...", flush=True)
 
-    with psycopg.connect(DSN, connect_timeout=20) as conn:
+    with psycopg.connect(DSN, connect_timeout=20, options=OPTS) as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 create table if not exists public.schema_migrations (
@@ -46,8 +43,7 @@ def main() -> None:
             done = {r[0] for r in cur.fetchall()}
 
             pending = [p for p in MIGRATIONS if version_of(p) not in done]
-
-            print(f"applied: {len(done)}   pending: {len(pending)}")
+            print(f"applied: {len(done)}   pending: {len(pending)}", flush=True)
 
             if check_only:
                 for p in pending:
@@ -63,9 +59,9 @@ def main() -> None:
                             "insert into public.schema_migrations (version, name) values (%s, %s)",
                             (version_of(path), path.name),
                         )
-                    print("ok")
+                    print("ok", flush=True)
                 except psycopg.Error as err:
-                    print("FAILED")
+                    print("FAILED", flush=True)
                     print(f"\n{path.name}: {err}")
                     sys.exit(1)
 

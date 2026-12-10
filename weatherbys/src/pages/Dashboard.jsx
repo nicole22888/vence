@@ -117,34 +117,54 @@ function Payments({ accounts, payeeList, onDone }) {
     setTimeout(() => {
       setFresh((f) => !f)
       setSwitching(false)
-    }, 900)
+    }, 1600)
   }
 
-  async function submit(e) {
+  const [confirm, setConfirm] = useState(null)
+  const [pin, setPin] = useState('')
+
+  function submit(e) {
     e.preventDefault()
     setErr('')
     const pence = toPence(form.amount)
     if (!pence) return setErr('Enter an amount')
     if (tab === 'pay' && !fresh && !form.payee) return setErr('Choose a payee or add a new one')
+    if (tab === 'pay' && fresh && !np.name.trim()) return setErr('Enter the account name')
 
+    const target = tab === 'pay'
+      ? (fresh ? np.name : payeeList.find((p2) => p2.id === form.payee)?.name)
+      : accounts.find((a) => a.id === form.to)?.name
+
+    setPin('')
+    setConfirm({ pence, target, tab })
+  }
+
+  async function pay() {
+    if (pin.length !== 6) { setErr('Enter your 6-digit PIN'); return }
     setBusy(true)
+    setErr('')
+    await new Promise((r) => setTimeout(r, 2400))
     try {
-      const res = tab === 'pay'
+      const res = confirm.tab === 'pay'
         ? (fresh
-            ? await api.payExternal(form.from, np, pence, form.reference, idem.current)
-            : await api.payPayee(form.from, form.payee, pence, form.reference, idem.current))
-        : await api.transfer(form.from, form.to, pence, form.reference, idem.current)
+            ? await api.payExternal(form.from, np, confirm.pence, pin, form.reference, idem.current)
+            : await api.payPayee(form.from, form.payee, confirm.pence, pin, form.reference, idem.current))
+        : await api.transfer(form.from, form.to, confirm.pence, pin, form.reference, idem.current)
 
       if (res.error) throw new Error(res.error.message)
 
-      setReceipt({ amount: pence, ref: form.reference, name: fresh ? np.name : payeeList.find((p2) => p2.id === form.payee)?.name })
+      setReceipt({ amount: confirm.pence, ref: form.reference, name: confirm.target })
       setForm({ ...form, amount: '', reference: '', payee: '' })
       setNp({ name: '', sort: '', number: '', iban: '', bic: '', country: '' })
       setFresh(false)
+      setConfirm(null)
+      setPin('')
       idem.current = crypto.randomUUID()
       onDone()
     } catch (e2) {
       setErr(e2.message)
+      if (e2.message.includes('PIN')) setPin('')
+      if (e2.message.includes('locked')) { setConfirm(null); setPin(''); onDone() }
     } finally {
       setBusy(false)
     }
@@ -238,6 +258,47 @@ function Payments({ accounts, payeeList, onDone }) {
         {err && <p className="login-error" role="alert">{err}</p>}
         <button className="db-cta" disabled={busy}>{busy ? 'Sending…' : 'Continue'}</button>
       </form>
+
+      {confirm && (
+        <div className="pin-wrap">
+          <div className="pin-sheet" role="dialog" aria-modal="true" aria-label="Confirm payment">
+            <h2>Confirm payment</h2>
+            <p className="pin-amt">{format(confirm.pence)}</p>
+            <p className="pin-to">To {confirm.target}</p>
+            {form.reference && <p className="pin-ref">Reference {form.reference}</p>}
+
+            {busy ? (
+              <div className="pin-processing">
+                <span className="pin-spin" aria-hidden="true" />
+                <p>Processing payment</p>
+                <small>Please keep this open — do not refresh.</small>
+              </div>
+            ) : (
+            <label className="pin-field">
+              <span>Enter your PIN</span>
+              <input
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode="numeric"
+                type="password"
+                maxLength={6}
+                autoFocus
+              />
+            </label>
+            )}
+            {!busy && <div className="pin-dots" aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={pin.length > i ? 'on' : ''} />)}
+            </div>}
+
+            {err && <p className="login-error">{err}</p>}
+
+            <div className="pin-actions" hidden={busy}>
+              <button type="button" onClick={() => { setConfirm(null); setPin(''); setErr('') }}>Cancel</button>
+              <button type="button" className="primary" onClick={pay} disabled={busy}>{busy ? 'Sending…' : 'Confirm'}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -249,6 +310,13 @@ function Home({ data, recent, go, openAccount }) {
   return (
     <div className="db-body">
       <p className="db-greet">Good afternoon, {data.profile?.short_name || data.profile?.full_name}</p>
+
+      {data.profile?.locked && (
+        <button className="db-locked-bar" onClick={() => pick('payments')}>
+          <span className="lock-ic-sm" aria-hidden="true">&#128274;</span>
+          Account locked — verification required. Tap for details.
+        </button>
+      )}
 
       {w.total !== false && (
         <section className="db-total">
@@ -418,6 +486,28 @@ function EditDash({ data, refresh }) {
   )
 }
 
+function Locked({ profile, onContact }) {
+  return (
+    <div className="db-body">
+      <div className="lock-card">
+        <span className="lock-ic" aria-hidden="true">&#128274;</span>
+        <h2>Account locked</h2>
+        <p className="lock-ref">Reference LOCK-{profile.id.slice(0, 8).toUpperCase()}</p>
+        <p className="lock-reason">{profile.lock_reason}</p>
+        <h3>What happens next</h3>
+        <ol>
+          <li>Payments and transfers are paused. Balances and statements stay visible.</li>
+          <li>Attend the branch where your account was opened, with photo ID and proof of address.</li>
+          <li>Complete a face-to-face verification and resubmit your documents.</li>
+          <li>Your banker re-enables payments once verification clears, usually within 1–2 working days.</li>
+        </ol>
+        <button className="db-cta" onClick={onContact}>Message your banker</button>
+        <p className="lock-foot">24-hour line 0131 285 2020 &middot; quote the reference above.</p>
+      </div>
+    </div>
+  )
+}
+
 function Menu({ onPick, onClose, onLogout, name }) {
   const rows = [['Dashboard', 'home'], ['Edit dashboard', 'edit'], ['Accounts', 'accounts'], ['Payments', 'payments'], ['Services', 'services']]
   return (
@@ -510,7 +600,7 @@ export default function Dashboard() {
       </header>
 
       {view === 'home' && <Home data={data} recent={recent} go={pick} openAccount={setAccId} />}
-      {view === 'payments' && <Payments accounts={data.accounts} payeeList={payeeList} onDone={load} />}
+      {view === 'payments' && (data.profile?.locked ? <Locked profile={data.profile} onContact={() => pick('contact')} /> : <Payments accounts={data.accounts} payeeList={payeeList} onDone={load} />)}
       {view === 'accounts' && (
         <div className="db-body">
           {data.accounts.map((a) => (

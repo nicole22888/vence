@@ -13,7 +13,7 @@ const env = Object.fromEntries(
 
 const url = env.VITE_SUPABASE_URL
 const key = env.SUPABASE_SERVICE_ROLE_KEY
-const EMAIL = 'stevenson9922@demo.hampdenbnk.com'
+const EMAIL = 'stevensonnicholas363@gmail.com'
 const PASSWORD = '143679080'
 
 if (!url || !key) {

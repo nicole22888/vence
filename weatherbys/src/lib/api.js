@@ -56,11 +56,11 @@ export async function payees() {
   return data ?? []
 }
 
-export const transfer = (from, to, pence, reference, idem) =>
-  supabase.rpc('create_transfer', { p_from: from, p_to: to, p_amount: pence, p_reference: reference, p_idem: idem })
+export const transfer = (from, to, pence, pin, reference, idem) =>
+  supabase.rpc('create_transfer', { p_from: from, p_to: to, p_amount: pence, p_pin: pin, p_reference: reference, p_idem: idem })
 
-export const payPayee = (from, payee, pence, reference, idem) =>
-  supabase.rpc('pay_payee', { p_from: from, p_payee: payee, p_amount: pence, p_reference: reference, p_idem: idem })
+export const payPayee = (from, payee, pence, pin, reference, idem) =>
+  supabase.rpc('pay_payee', { p_from: from, p_payee: payee, p_amount: pence, p_pin: pin, p_reference: reference, p_idem: idem })
 
 export async function addPayee(name, sort, number) {
   const { error } = await supabase.from('payees').insert({ name, sort_code: sort, account_number: number })
@@ -87,9 +87,9 @@ export async function sendMessage(subject, body) {
   if (error) throw new Error(error.message)
 }
 
-export const payExternal = (from, p, pence, reference, idem) =>
+export const payExternal = (from, p, pence, pin, reference, idem) =>
   supabase.rpc('pay_external', {
     p_from: from, p_name: p.name, p_sort: p.sort, p_number: p.number,
     p_iban: p.iban || null, p_bic: p.bic || null, p_country: p.country || null,
-    p_amount: pence, p_reference: reference, p_idem: idem,
+    p_amount: pence, p_pin: pin, p_reference: reference, p_idem: idem,
   })
