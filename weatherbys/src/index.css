@@ -690,3 +690,26 @@ body.no-nav{padding-top:0}
 .lock-foot{font-size:.78rem;color:#8b86a3;margin:1rem 0 0;text-align:center}
 .db-locked-bar{display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;background:#fdeaea;border:1px solid #f3c9c9;border-radius:.7rem;padding:.8rem .9rem;font-size:.85rem;color:#8c2f2f;margin-bottom:1.1rem;cursor:pointer}
 .lock-reason{white-space:pre-line}
+.rs-wrap{position:fixed;inset:0;z-index:90;background:rgba(40,35,63,.5);display:flex;align-items:center;justify-content:center;padding:1.2rem}
+.rs-panel{background:#fff;border-radius:1rem;width:100%;max-width:26rem;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.rs-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;border-bottom:1px solid #ececf3}
+.rs-head h2{font-size:1.1rem;margin:0}
+.rs-head button{background:none;border:0;font-size:1.2rem;cursor:pointer;color:#443d66}
+.rs-scroll{overflow-y:auto;padding:1rem;background:#f6f6fa}
+.rs-scroll img{width:100%;height:auto;border-radius:.5rem;box-shadow:0 .3rem 1rem rgba(40,35,63,.14)}
+.rs-actions{display:flex;gap:.6rem;padding:1rem 1.2rem}
+.rs-actions button{flex:1;border:1px solid #dcdcea;background:#fff;border-radius:100rem;padding:.8rem;font-size:.9rem;cursor:pointer}
+.rs-actions .primary{background:#443d66;border-color:#443d66;color:#fff}
+.rs-actions button:disabled{opacity:.6;cursor:progress}
+.acc-rcpt{background:none;border:0;color:#b9b4cc;cursor:pointer;padding:.2rem;flex:0 0 auto}
+.acc-rcpt svg{width:1.15rem;height:1.15rem}
+.db-cta-ghost{background:#fff;color:#443d66;border:1px solid #dcdcea}
+.db-tx{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;background:none;border:0;padding:0;font-family:var(--sans);text-align:left;cursor:pointer;color:#332f47;font-size:.92rem}
+.db-list li:has(.db-tx){padding:0}
+.db-list li:has(.db-tx) .db-tx{padding:.9rem 1.1rem}
+.tx-body{padding:1.1rem 1.2rem;overflow-y:auto}
+.tx-amt{font-family:var(--serif);font-size:1.9rem;margin:0 0 1rem;color:#332f47}
+.tx-rows{margin:0}
+.tx-rows>div{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid #ececf3}
+.tx-rows dt{font-size:.78rem;color:#8b86a3;margin:0}
+.tx-rows dd{font-size:.85rem;color:#332f47;margin:0;text-align:right;max-width:60%;word-break:break-word}

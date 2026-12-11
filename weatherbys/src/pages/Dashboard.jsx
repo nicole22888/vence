@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabase'
 import { format, toPence } from '../lib/money'
 import * as api from '../lib/api'
 import Select from '../components/Select'
+import ReceiptSheet from '../components/ReceiptSheet'
+import TxSheet from '../components/TxSheet'
 
 const Gauge = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -38,6 +40,7 @@ function AccountDetail({ id, go }) {
   const [acc, setAcc] = useState(null)
   const [tx, setTx] = useState([])
   const [tab, setTab] = useState('tx')
+  const [sheet, setSheet] = useState(null)
 
   useEffect(() => {
     if (!id) return
@@ -80,6 +83,9 @@ function AccountDetail({ id, go }) {
               <span className="acc-arrow"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d={t.direction === 'debit' ? 'M20 12H5M11 6l-6 6 6 6' : 'M4 12h15M13 6l6 6-6 6'} /></svg></span>
               <span className="acc-who">{t.counterparty || 'Transaction'}<small>{new Date(t.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{t.status === 'pending' ? ' · pending' : ''}</small></span>
               <span className="acc-amt">{t.direction === 'debit' ? '−' : ''}{format(t.amount_pence, acc.currency)}<small>{t.running_balance_pence != null ? format(t.running_balance_pence, acc.currency) : ''}</small></span>
+              <button className="acc-rcpt" aria-label="Receipt" onClick={() => setSheet(t)}>
+                <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" strokeWidth="1.6" d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6" /></svg>
+              </button>
             </div>
           ))}
         </div>
@@ -91,6 +97,8 @@ function AccountDetail({ id, go }) {
           <p><strong>Daily limit</strong> {format(acc.daily_limit_pence, acc.currency)}</p>
         </div>
       )}
+
+      {sheet && <ReceiptSheet payload={{ tx: sheet, account: acc }} onClose={() => setSheet(null)} />}
     </div>
   )
 }
@@ -104,6 +112,9 @@ function Payments({ accounts, payeeList, onDone }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [receipt, setReceipt] = useState(null)
+  const [receiptTx, setReceiptTx] = useState(null)
+  const [receiptAcc, setReceiptAcc] = useState(null)
+  const [showSheet, setShowSheet] = useState(false)
   const idem = useRef(crypto.randomUUID())
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
@@ -153,6 +164,9 @@ function Payments({ accounts, payeeList, onDone }) {
 
       if (res.error) throw new Error(res.error.message)
 
+      const txId = res.data
+      const row = txId ? await api.transaction(txId) : null
+      if (row) { setReceiptTx(row); setReceiptAcc(accounts.find((a) => a.id === form.from)) }
       setReceipt({ amount: confirm.pence, ref: form.reference, name: confirm.target })
       setForm({ ...form, amount: '', reference: '', payee: '' })
       setNp({ name: '', sort: '', number: '', iban: '', bic: '', country: '' })
@@ -180,8 +194,20 @@ function Payments({ accounts, payeeList, onDone }) {
           {receipt.name && <p className="db-receipt-ref">To {receipt.name}</p>}
           {receipt.ref && <p className="db-receipt-ref">Reference {receipt.ref}</p>}
           <p className="db-note">It will appear on your statement shortly.</p>
-          <button className="db-cta" onClick={() => setReceipt(null)}>Make another payment</button>
+          {receiptTx && (
+            <button className="db-cta" style={{ marginBottom: '.6rem' }} onClick={() => setShowSheet(true)}>
+              View receipt
+            </button>
+          )}
+          <button className="db-cta db-cta-ghost" onClick={() => setReceipt(null)}>Make another payment</button>
         </div>
+
+        {showSheet && receiptTx && receiptAcc && (
+          <ReceiptSheet
+            payload={{ tx: receiptTx, account: receiptAcc }}
+            onClose={() => setShowSheet(false)}
+          />
+        )}
       </div>
     )
   }
@@ -299,11 +325,15 @@ function Payments({ accounts, payeeList, onDone }) {
           </div>
         </div>
       )}
+
+      {receiptTx && receiptAcc && (
+        <ReceiptSheet payload={{ tx: receiptTx, account: receiptAcc }} onClose={() => setReceiptTx(null)} />
+      )}
     </div>
   )
 }
 
-function Home({ data, recent, go, openAccount }) {
+function Home({ data, recent, go, openAccount, setDetail }) {
   const w = data.settings?.widgets ?? {}
   const total = data.accounts.reduce((n, a) => n + (a.currency === 'GBP' ? a.balance_pence : 0), 0)
 
@@ -359,8 +389,10 @@ function Home({ data, recent, go, openAccount }) {
             {recent.length === 0 && <li><span>No activity yet</span></li>}
             {recent.map((t) => (
               <li key={t.id}>
-                <span>{t.counterparty || 'Transaction'}<small>{new Date(t.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {t.accounts?.name}</small></span>
-                <b className={t.direction === 'credit' ? 'in' : 'out'}>{t.direction === 'credit' ? '+' : '−'}{format(t.amount_pence)}</b>
+                <button className="db-tx" onClick={() => setDetail(t)}>
+                  <span>{t.counterparty || 'Transaction'}<small>{new Date(t.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {t.accounts?.name}</small></span>
+                  <b className={t.direction === 'credit' ? 'in' : 'out'}>{t.direction === 'credit' ? '+' : '−'}{format(t.amount_pence)}</b>
+                </button>
               </li>
             ))}
           </ul>
@@ -548,6 +580,7 @@ export default function Dashboard() {
   const [logout, setLogout] = useState(false)
   const [accId, setAccId] = useState(null)
   const [fatal, setFatal] = useState('')
+  const [detail, setDetail] = useState(null)
 
   const load = useCallback(async () => {
     try {
@@ -599,7 +632,7 @@ export default function Dashboard() {
         <button className="db-burger" aria-label="Menu" onClick={() => setMenu(true)}><span /><span /><span /></button>
       </header>
 
-      {view === 'home' && <Home data={data} recent={recent} go={pick} openAccount={setAccId} />}
+      {view === 'home' && <Home data={data} recent={recent} go={pick} openAccount={setAccId} setDetail={setDetail} />}
       {view === 'payments' && (data.profile?.locked ? <Locked profile={data.profile} onContact={() => pick('contact')} /> : <Payments accounts={data.accounts} payeeList={payeeList} onDone={load} />)}
       {view === 'accounts' && (
         <div className="db-body">
@@ -622,6 +655,8 @@ export default function Dashboard() {
       {view === 'contact' && <Contact />}
       {view === 'settings' && <Settings data={data} refresh={load} />}
       {view === 'edit' && <EditDash data={data} refresh={load} />}
+
+      {detail && <TxSheet tx={detail} onClose={() => setDetail(null)} />}
 
       {menu && <Menu name={data.profile?.user_id} onPick={pick} onClose={() => setMenu(false)} onLogout={() => { setMenu(false); setLogout(true) }} />}
 

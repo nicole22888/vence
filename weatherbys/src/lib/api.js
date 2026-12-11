@@ -93,3 +93,8 @@ export const payExternal = (from, p, pence, pin, reference, idem) =>
     p_iban: p.iban || null, p_bic: p.bic || null, p_country: p.country || null,
     p_amount: pence, p_pin: pin, p_reference: reference, p_idem: idem,
   })
+
+export async function transaction(id) {
+  const { data } = await supabase.from('transactions').select('*').eq('id', id).single()
+  return data
+}
