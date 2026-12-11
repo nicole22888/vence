@@ -5,6 +5,7 @@ import * as api from '../lib/api'
 import Select from '../components/Select'
 import ReceiptSheet from '../components/ReceiptSheet'
 import TxSheet from '../components/TxSheet'
+import StatementSheet from '../components/StatementSheet'
 
 const Gauge = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -540,6 +541,169 @@ function Locked({ profile, onContact }) {
   )
 }
 
+function Statements({ account, onOpen }) {
+  const [tx, setTx] = useState(null)
+
+  useEffect(() => { if (account) api.transactions(account.id).then(setTx) }, [account])
+
+  if (!account) return <div className="db-body"><Skel /></div>
+  if (!tx) return <div className="db-body"><Skel /></div>
+
+  const groups = {}
+  for (const t of tx) {
+    const d = new Date(t.created_at)
+    const key = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+    ;(groups[key] ||= []).push(t)
+  }
+
+  const months = Object.entries(groups)
+
+  if (!months.length) return <div className="db-body"><p className="db-note">No statements yet.</p></div>
+
+  return (
+    <div className="db-body">
+      <p className="db-note">Monthly statements for {account.name}. Kept for 7 years.</p>
+      <ul className="db-list">
+        {months.map(([month, rows]) => (
+          <li key={month}>
+            <button className="db-tx" onClick={() => onOpen(month, rows)}>
+              <span>{month}<small>{rows.length} transactions</small></span>
+              <b>View</b>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const SERVICES = {
+  cards: {
+    title: 'Cards',
+    intro: 'Manage the cards linked to your accounts. Freezing a card stops new authorisations immediately — standing orders and direct debits are unaffected.',
+    blocks: [
+      ['Freeze and unfreeze', 'A frozen card is declined at the terminal. Unfreeze it whenever you are ready; there is no reissue fee.'],
+      ['View your PIN', 'Your PIN is shown in the app once you confirm the three-digit security code from the back of the card.'],
+      ['Report lost or stolen', 'Freeze the card first, then message your banker. Replacements are dispatched same-day by recorded delivery.'],
+      ['Travelling abroad', 'Add a travel window so overseas transactions are not flagged. Limits can be raised for the period.'],
+    ],
+    cta: 'Order a replacement card',
+    foot: 'Card help centre, 24 hours: 0345 601 1107',
+  },
+  wallets: {
+    title: 'Apple Pay & Google Pay',
+    intro: 'Add your Hampden Bank Debit or Charge Card to your phone and pay with Face ID, fingerprint or device passcode.',
+    blocks: [
+      ['Add to Apple Pay', 'Open Wallet, tap +, choose Debit or Credit Card, then scan the card. The first transaction may ask for a call to activate.'],
+      ['Add to Google Pay', 'Open Google Wallet, tap Add to Wallet, then Payment card, and follow the prompts.'],
+      ['Limits', 'Device payments carry the same limit as the physical card. Above £100 the terminal will ask for your PIN.'],
+      ['If your phone is lost', 'Freeze the digital card in the Cards section. The physical card keeps working.'],
+    ],
+    cta: 'Message your banker about wallets',
+    foot: 'Digital wallet support: 0345 601 1107',
+  },
+  international: {
+    title: 'International payments',
+    intro: 'Send sterling or foreign currency to an account overseas. Payments are sent by SWIFT and priced at the rate quoted at the point of instruction.',
+    blocks: [
+      ['What you need', 'The beneficiary name, IBAN or account number, BIC, and the destination country.'],
+      ['Cut-off', 'Instructions received before 14:00 on a business day are sent that day. Later instructions go the next business day.'],
+      ['Charges', 'A £20 cable fee applies to outbound SWIFT payments. Correspondent bank charges may be deducted in transit.'],
+      ['Tracking', 'A SWIFT reference is issued when the payment leaves us. Quote it if you need to trace the funds.'],
+    ],
+    cta: 'Start an international payment',
+    foot: 'International desk, 09:00–17:00: 0131 285 2020',
+  },
+  cheque: {
+    title: 'Cheque deposit',
+    intro: 'Cheques can be posted or lodged at any branch. Do not send cash by post.',
+    blocks: [
+      ['By post', 'Endorse the back, complete a paying-in slip, and send by recorded delivery to 20/21 Charlotte Square, Edinburgh EH2 4DF.'],
+      ['At a branch', 'Hand the cheque and slip to reception. A stamped receipt is issued on the spot.'],
+      ['Clearing', 'Cheques clear on the second business day after deposit. The funds appear as pending until then.'],
+      ['If a cheque bounces', 'We will write to you and a returned cheque fee applies. The cheque is returned to the drawer.'],
+    ],
+    cta: 'Request paying-in slips',
+    foot: 'Branch reception: 0131 285 2020',
+  },
+  fx: {
+    title: 'Exchange rate calculator',
+    intro: 'Indicative rates for information only. The rate applied is the one quoted when you confirm the payment.',
+    blocks: [
+      ['How pricing works', 'Rates include our margin. Larger amounts can be priced by the dealing desk.'],
+      ['Settlement', 'Foreign currency must be in the account before the payment is sent.'],
+    ],
+    fx: true,
+    cta: 'Ask for a firm quote',
+    foot: 'Dealing desk, 09:00–16:30: 0131 285 2020',
+  },
+  openbanking: {
+    title: 'Open banking',
+    intro: 'Share your account information with regulated third parties, or let them initiate payments on your behalf.',
+    blocks: [
+      ['Who can connect', 'Only providers registered with the FCA appear in the consent screen. You can revoke access at any time.'],
+      ['What is shared', 'Balances, transactions and account details — never your password or PIN.'],
+      ['Consent length', 'Consents last 90 days unless renewed. Re-authentication is required after that.'],
+      ['Revoking access', 'Remove a provider here and the connection is cut within minutes.'],
+    ],
+    cta: 'Message your banker about open banking',
+    foot: 'Regulated by the FCA. TPP register on request.',
+  },
+  bereavement: {
+    title: 'Bereavement support',
+    intro: 'We are sorry for your loss. Tell us once and we will handle the rest between our teams, so you deal with one person.',
+    blocks: [
+      ['Let us know', 'Message your banker or call the bereavement line. Have the account number and a copy of the death certificate to hand.'],
+      ['What happens to the account', 'The account is frozen to new payments. Direct debits and standing orders continue until you tell us otherwise.'],
+      ['Joint accounts', 'The surviving holder keeps full access. The account simply moves into their sole name.'],
+      ['Sole accounts and probate', 'Funds are released to the executor on production of confirmation. Below the small-estate threshold we can release without probate.'],
+      ['Tax', 'We report interest to HMRC and can issue a statement of balances for the estate.'],
+    ],
+    cta: 'Message the bereavement team',
+    foot: 'Bereavement line, 09:00–17:00: 0131 285 2021',
+  },
+}
+
+const RATES = { USD: 1.27, EUR: 1.17, CHF: 1.12, AUD: 1.93, CAD: 1.73 }
+
+function Fx() {
+  const [amount, setAmount] = useState('1000')
+  const [ccy, setCcy] = useState('USD')
+  const out = (Number(amount.replace(/[^0-9.]/g, '')) * (RATES[ccy] || 1)).toFixed(2)
+  return (
+    <div className="svc-fx">
+      <div className="svc-fx-row">
+        <label className="f"><span>Amount in GBP</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <div className="f"><span>Currency</span>
+          <Select value={ccy} onChange={setCcy} options={Object.keys(RATES).map((k) => ({ value: k, label: k }))} />
+        </div>
+      </div>
+      <p className="svc-fx-out">{Number(out).toLocaleString('en-GB', { minimumFractionDigits: 2 })} {ccy}</p>
+      <p className="svc-fx-note">Indicative only · 1 GBP = {RATES[ccy]} {ccy}</p>
+    </div>
+  )
+}
+
+function Service({ slug, onContact }) {
+  const c = SERVICES[slug]
+  if (!c) return <div className="db-body"><p className="db-note">Choose a service.</p></div>
+  return (
+    <div className="db-body">
+      <h2 className="db-sub">{c.title}</h2>
+      <p className="svc-intro">{c.intro}</p>
+      {c.fx && <Fx />}
+      {c.blocks.map(([h, body]) => (
+        <div className="svc-block" key={h}>
+          <h3>{h}</h3>
+          <p>{body}</p>
+        </div>
+      ))}
+      <button className="db-cta" onClick={onContact}>{c.cta}</button>
+      <p className="svc-foot">{c.foot}</p>
+    </div>
+  )
+}
+
 function Menu({ onPick, onClose, onLogout, name }) {
   const rows = [['Dashboard', 'home'], ['Edit dashboard', 'edit'], ['Accounts', 'accounts'], ['Payments', 'payments'], ['Services', 'services']]
   return (
@@ -581,6 +745,9 @@ export default function Dashboard() {
   const [accId, setAccId] = useState(null)
   const [fatal, setFatal] = useState('')
   const [detail, setDetail] = useState(null)
+  const [pending, setPending] = useState(null)
+  const [stmt, setStmt] = useState(null)
+  const [service, setService] = useState(null)
 
   const load = useCallback(async () => {
     try {
@@ -602,12 +769,18 @@ export default function Dashboard() {
     return () => { supabase.removeChannel(ch) }
   }, [load])
 
-  const titles = useMemo(() => ({ home: 'Dashboard', edit: 'Edit dashboard', accounts: 'Accounts', payments: 'Payments', services: 'Services', contact: 'Contact', settings: 'Settings' }), [])
+  const titles = useMemo(() => ({ service: SERVICES[service]?.title ?? 'Services', statements: 'Statements', home: 'Dashboard', edit: 'Edit dashboard', accounts: 'Accounts', payments: 'Payments', services: 'Services', contact: 'Contact', settings: 'Settings' }), [service])
 
   if (fatal) return <main className="db"><div className="db-body"><p className="login-error">{fatal}</p></div></main>
   if (!data) return <main className="db"><div className="db-body"><Skel /><Skel /></div></main>
 
-  const pick = (v) => { setView(v); setAccId(null); setMenu(false) }
+  const pick = (v) => {
+    if (v === view && !accId) { setMenu(false); return }
+    setMenu(false)
+    setPending(v)
+    setAccId(null)
+    setTimeout(() => { setView(v); setPending(null) }, 1100)
+  }
 
   if (accId) {
     return (
@@ -632,9 +805,11 @@ export default function Dashboard() {
         <button className="db-burger" aria-label="Menu" onClick={() => setMenu(true)}><span /><span /><span /></button>
       </header>
 
-      {view === 'home' && <Home data={data} recent={recent} go={pick} openAccount={setAccId} setDetail={setDetail} />}
-      {view === 'payments' && (data.profile?.locked ? <Locked profile={data.profile} onContact={() => pick('contact')} /> : <Payments accounts={data.accounts} payeeList={payeeList} onDone={load} />)}
-      {view === 'accounts' && (
+      {pending && <div className="db-body"><div className="db-loadbar" /><Skel /><Skel /><Skel /></div>}
+
+      {!pending && view === 'home' && <Home data={data} recent={recent} go={pick} openAccount={setAccId} setDetail={setDetail} />}
+      {!pending && view === 'payments' && (data.profile?.locked ? <Locked profile={data.profile} onContact={() => pick('contact')} /> : <Payments accounts={data.accounts} payeeList={payeeList} onDone={load} />)}
+      {!pending && view === 'accounts' && (
         <div className="db-body">
           {data.accounts.map((a) => (
             <button className="db-account" key={a.id} onClick={() => setAccId(a.id)}>
@@ -645,18 +820,60 @@ export default function Dashboard() {
           ))}
         </div>
       )}
-      {view === 'services' && (
+      {!pending && view === 'services' && (
         <div className="db-body">
-          <div className="db-tiles">
-            {['Statements & documents', 'Cards', 'Apple Pay & Google Pay', 'International payments', 'Cheque deposit', 'Exchange rate calculator', 'Open banking', 'Bereavement support'].map((i) => <a key={i} href="#">{i}</a>)}
-          </div>
+          {service ? (
+            <>
+              <button className="db-inline-back" onClick={() => setService(null)}>&larr; All services</button>
+              <Service slug={service} onContact={() => pick('contact')} />
+            </>
+          ) : (
+            <div className="db-tiles">
+              <button onClick={() => pick('statements')}>Statements &amp; documents</button>
+              {[['cards', 'Cards'], ['wallets', 'Apple Pay & Google Pay'], ['international', 'International payments'],
+                ['cheque', 'Cheque deposit'], ['fx', 'Exchange rate calculator'], ['openbanking', 'Open banking'],
+                ['bereavement', 'Bereavement support']].map(([slug, label]) => (
+                <button key={slug} onClick={() => setService(slug)}>{label}</button>
+              ))}
+            </div>
+          )}
         </div>
       )}
-      {view === 'contact' && <Contact />}
-      {view === 'settings' && <Settings data={data} refresh={load} />}
-      {view === 'edit' && <EditDash data={data} refresh={load} />}
+      {!pending && view === 'contact' && <Contact />}
+      {!pending && view === 'settings' && <Settings data={data} refresh={load} />}
+      {!pending && view === 'edit' && <EditDash data={data} refresh={load} />}
 
+      {stmt && <StatementSheet payload={stmt} onClose={() => setStmt(null)} />}
       {detail && <TxSheet tx={detail} onClose={() => setDetail(null)} />}
+
+      {!pending && view === 'service' && (
+        <Service slug={service} onContact={() => pick('contact')} />
+      )}
+
+      {view === 'statements' && (
+        <Statements
+          account={data.accounts[0]}
+          onOpen={(month, rows) => {
+            const ordered = [...rows].reverse()
+            const opening = ordered[0]?.running_balance_pence ?? 0
+            const closing = ordered[ordered.length - 1]?.running_balance_pence ?? opening
+            setStmt({
+              month,
+              account: data.accounts[0],
+              opening,
+              closing,
+              rows: ordered.map((t) => ({
+                date: new Date(t.created_at).toLocaleDateString('en-GB'),
+                counterparty: t.counterparty,
+                reference: t.reference,
+                amount: t.amount_pence,
+                direction: t.direction,
+                balance: t.running_balance_pence ?? 0,
+              })),
+            })
+          }}
+        />
+      )}
 
       {menu && <Menu name={data.profile?.user_id} onPick={pick} onClose={() => setMenu(false)} onLogout={() => { setMenu(false); setLogout(true) }} />}
 
