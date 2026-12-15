@@ -8,6 +8,7 @@ import ForgotUserId from './pages/ForgotUserId'
 import ForgotPassword from './pages/ForgotPassword'
 import Dashboard from './pages/Dashboard'
 import Info from './pages/Info'
+import DemoBar from './components/DemoBar'
 import { INFO_PATHS } from './content/pages'
 import { session } from './lib/api'
 
@@ -32,13 +33,14 @@ export default function App() {
   const authHost = /^(onlinebank|login)\./.test(hostname)
   const loginQuery = new URLSearchParams(search).get('page') === 'login-form-main'
 
-  if (INFO_PATHS.includes(path.slice(1))) return <Info slug={path.slice(1)} />
-  if (path === '/forgot-user-id') return <ForgotUserId />
-  if (path === '/forgot-password') return <ForgotPassword />
-  if (AUTH_PATHS.includes(path) || authHost || loginQuery) return <Login />
+  if (INFO_PATHS.includes(path.slice(1))) return <><DemoBar /><Info slug={path.slice(1)} /></>
+  if (path === '/forgot-user-id') return <><DemoBar /><ForgotUserId /></>
+  if (path === '/forgot-password') return <><DemoBar /><ForgotPassword /></>
+  if (AUTH_PATHS.includes(path) || authHost || loginQuery) return <><DemoBar /><Login /></>
 
   return (
     <>
+      <DemoBar />
       <Header />
       <main>
         <HeroCarousel />

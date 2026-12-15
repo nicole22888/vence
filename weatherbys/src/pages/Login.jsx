@@ -46,6 +46,7 @@ export default function Login() {
     <main className="login-page">
       <div className="login-card">
         <h1>Welcome to online banking</h1>
+        <p className="login-demo">Unofficial demonstration. Not affiliated with Hampden &amp; Co plc.</p>
         <p className="login-note">Be aware of fraudulent scams. We will never ask you to share log in credentials or passwords with us.</p>
 
         <form className="login-form" onSubmit={submit}>
@@ -70,6 +71,12 @@ export default function Login() {
         <p className="login-forgot">
           Forgot <a href="/forgot-user-id">User ID</a> or <a href="/forgot-password">password</a> ?
         </p>
+
+        <div className="login-trust">
+          Hampden &amp; Co plc, trading as Hampden Bank. Registered in Scotland SC386922.<br />
+          20/21 Charlotte Square, Edinburgh EH2 4DF.<br />
+          Authorised by the Prudential Regulation Authority and regulated by the FCA and PRA.
+        </div>
 
         <div className="login-badges">
           <img src="https://cdn.craft.cloud/019db931-b985-7148-ac09-8f1d1e20d1a6/assets/content/hampden/images/FSCS_Protected-Badge-RGB_Landscape_PURPLE-Pos_2025-12-17-121320_tdyh.png?fit=cover&quality=82&width=640" alt="FSCS Protected" />
