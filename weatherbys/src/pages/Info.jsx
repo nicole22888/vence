@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { PAGES } from '../content/pages'
+import { useMeta } from '../lib/meta'
 import { useState } from 'react'
 import Select from '../components/Select'
 
@@ -99,6 +100,7 @@ function RateCalc() {
 
 export default function Info({ slug }) {
   const page = PAGES[slug]
+  useMeta(page?.title, page?.intro)
 
   useEffect(() => {
     if (location.hash) {
